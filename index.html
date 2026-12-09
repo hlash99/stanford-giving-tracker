@@ -441,6 +441,172 @@ footer,footer a,#last-fetch{color:#7c8299}
   .chart-box h2 span{float:none;display:block;margin-top:4px}
 }
 
+/* ══════════════ DAZZLE LAYER (Dec 2026) ══════════════
+   Look only, same system as the San Carlos review tracker: deep navy, drifting
+   aurora, glass panels, a rotating light around the hero card, count-ups and
+   charts that draw in. Accent: Stanford cardinal with a touch of gold. */
+:root{--bg:#070d17;--crim:#e23b4a;--crim-hi:#ff6b7a;--cardinal:#8c1515;--gold-hi:#fde68a;--mute:#8fa6bd;
+  --hair:rgba(255,255,255,.08);--glass:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:transparent;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:none}
+
+/* slow-drifting aurora behind everything (transform-only, cheap on a phone) */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.6;will-change:transform}
+.aurora i:nth-child(1){left:-25vmax;top:-30vmax;background:radial-gradient(circle,rgba(226,59,74,.34),transparent 62%);animation:dzDrift1 26s ease-in-out infinite alternate}
+.aurora i:nth-child(2){right:-30vmax;top:-18vmax;background:radial-gradient(circle,rgba(251,191,36,.18),transparent 62%);animation:dzDrift2 32s ease-in-out infinite alternate}
+.aurora i:nth-child(3){left:-10vmax;bottom:-40vmax;background:radial-gradient(circle,rgba(140,21,21,.42),transparent 62%);animation:dzDrift3 38s ease-in-out infinite alternate}
+@keyframes dzDrift1{to{transform:translate(18vmax,22vmax) scale(1.15)}}
+@keyframes dzDrift2{to{transform:translate(-20vmax,26vmax) scale(.9)}}
+@keyframes dzDrift3{to{transform:translate(24vmax,-18vmax) scale(1.2)}}
+
+/* header: translucent cardinal band, bobbing tree, gradient-sheen title, glowing pills */
+header{background:linear-gradient(120deg,rgba(165,28,28,.82) 0%,rgba(120,18,26,.62) 42%,rgba(14,22,38,.55) 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  border-bottom:1px solid var(--hair);box-shadow:0 16px 50px -18px rgba(226,59,74,.5)}
+header h1 .ico{display:inline-block;animation:dzBob 3.4s ease-in-out infinite;filter:drop-shadow(0 4px 14px rgba(251,191,36,.45));text-shadow:none}
+@keyframes dzBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(6deg)}}
+.grad{background:linear-gradient(92deg,#fff 0%,#ffe9d6 30%,var(--gold-hi) 55%,#fbbf24 72%,#ffb3bd 100%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  animation:dzSheen 9s ease-in-out infinite alternate;filter:drop-shadow(0 2px 12px rgba(0,0,0,.35))}
+header h1{text-shadow:none}
+@keyframes dzSheen{to{background-position:100% 0}}
+.badge{background:rgba(7,13,23,.55);border:1px solid rgba(255,255,255,.14);box-shadow:0 0 22px rgba(0,0,0,.18)}
+header .refresh-note{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:6px 13px;border-radius:99px;
+  font-size:.74rem;color:#d4e0ee;background:rgba(7,13,23,.55);border:1px solid rgba(74,222,128,.25);box-shadow:0 0 24px rgba(74,222,128,.08)}
+header .refresh-note::before{content:'';flex:none;width:7px;height:7px;border-radius:99px;background:#4ade80;animation:dzPulse 2.2s infinite}
+@keyframes dzPulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.45)}70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.all-time{background:rgba(251,191,36,.1);box-shadow:0 0 22px rgba(251,191,36,.12)}
+
+/* countdown: glass tiles with a cardinal-to-gold top edge and glowing digits */
+.countdown,.countdown.next-year{background:rgba(7,13,23,.45);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
+.countdown.next-year{border-color:rgba(251,191,36,.28)}
+.cd-cell{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border-color:var(--hair)}
+.cd-cell::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--crim),#fbbf24);opacity:.8}
+.cd-cell b{text-shadow:0 0 16px rgba(251,191,36,.4)}
+
+/* glass panels */
+.card,.chart-box,.lb-box,.donors-box,.race,.milestone,.nextup,.year-compare{
+  background:var(--glass),rgba(16,27,43,.72);border:1px solid var(--hair);box-shadow:0 18px 50px -24px rgba(0,0,0,.7)}
+.chart-box,.lb-box,.donors-box{border-radius:20px;position:relative}
+.chart-box::after,.lb-box::after,.donors-box::after{content:'';position:absolute;left:22px;right:22px;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+.chart-box h2,.lb-box h2,.donors-box h2{color:#b9c6d8;letter-spacing:1.1px}
+.chart-box h2::before,.lb-box h2::before{content:'';display:inline-block;width:7px;height:7px;border-radius:99px;margin-right:8px;vertical-align:1px;
+  background:var(--crim-hi);box-shadow:0 0 10px var(--crim)}
+.milestone,.nextup,.year-compare{border-radius:18px}
+.nextup{background:radial-gradient(420px 160px at 0% 0%,rgba(226,59,74,.22),transparent 70%),var(--glass),rgba(16,27,43,.72);border-color:rgba(255,107,122,.22)}
+.year-compare{background:linear-gradient(135deg,rgba(52,211,153,.12),rgba(96,165,250,.1)),rgba(16,27,43,.72);border-color:rgba(52,211,153,.3)}
+.notice{border-radius:16px;box-shadow:0 0 30px -10px rgba(245,158,11,.35)}
+
+/* meters: glowing gradient fill with a shimmer sweep */
+.nu-bar,.ms-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--hair);overflow:hidden}
+.nu-fill,.ms-fill{position:relative;overflow:hidden;border-radius:99px;background:linear-gradient(90deg,var(--cardinal),var(--crim) 45%,#fbbf24);
+  box-shadow:0 0 14px rgba(226,59,74,.55);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.nu-fill::after,.ms-fill::after{content:'';position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:dzShimmer 2.8s 1.4s infinite}
+@keyframes dzShimmer{to{transform:translateX(100%)}}
+
+/* progress ring: share of the wait to the next event that has passed */
+.nu-pct{display:flex;flex-direction:column;align-items:center;text-align:center}
+.nu-ring{position:relative;width:76px;height:76px;display:flex;align-items:center;justify-content:center}
+.nu-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.nu-ring .trk{fill:none;stroke:rgba(255,255,255,.08);stroke-width:6}
+.nu-ring .arc{fill:none;stroke:url(#nuringgrad);stroke-width:6;stroke-linecap:round;stroke-dasharray:169.65;stroke-dashoffset:169.65;
+  transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 5px rgba(226,59,74,.6))}
+.nu-pct .nu-ring b{font-size:1.05rem;letter-spacing:-.01em;text-shadow:0 0 16px rgba(251,191,36,.35)}
+.nu-pct > span{margin-top:4px}
+
+/* hero cards: rotating light around the edge (results off-season, the race while live) */
+.results,.race{border-radius:22px;border:1px solid var(--hair);box-shadow:0 20px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02) inset}
+.results{background:radial-gradient(500px 240px at 100% 0%,rgba(226,59,74,.24),transparent 65%),
+  radial-gradient(420px 220px at 0% 100%,rgba(251,191,36,.13),transparent 65%),linear-gradient(140deg,#2a1622,#141b2e 58%,#0c1626)}
+.results.win{background:radial-gradient(520px 260px at 100% 0%,rgba(251,191,36,.22),transparent 65%),
+  radial-gradient(440px 220px at 0% 100%,rgba(226,59,74,.2),transparent 65%),linear-gradient(140deg,#3a2a10,#1d1a22 55%,#0f1626)}
+.results::before,.results[hidden] ~ .race::before{content:'';position:absolute;inset:0;width:auto;height:auto;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--ang),transparent 0 62%,rgba(226,59,74,.95) 74%,rgba(251,191,36,.95) 80%,rgba(255,107,122,.6) 88%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:dzSpin 7s linear infinite}
+@keyframes dzSpin{to{--ang:360deg}}
+.results-stat{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--hair);border-radius:15px;
+  position:relative;overflow:hidden;animation:dzPop .6s cubic-bezier(.2,.9,.3,1.25) backwards}
+.results-stat::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--crim),#fbbf24);opacity:.8}
+.results-stat:nth-child(2){animation-delay:.08s}.results-stat:nth-child(3){animation-delay:.16s}.results-stat:nth-child(4){animation-delay:.24s}
+.results-stat .v{text-shadow:0 0 22px rgba(251,191,36,.35)}
+.results-signoff{border-top-color:var(--hair)}
+.r-chip{background:rgba(255,255,255,.07);box-shadow:0 0 18px -6px rgba(251,191,36,.35)}
+
+/* the race */
+.lane-track{border-color:var(--hair);background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 10%),rgba(7,13,23,.8)}
+.lane-runner{background:var(--bg);box-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent)}
+.lane-count{text-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.closeup{background:rgba(7,13,23,.7);border-color:rgba(255,255,255,.14)}
+.race-btn{box-shadow:0 0 20px -6px rgba(251,191,36,.5)}
+.race-scrub{background:rgba(255,255,255,.06)}
+.race-scrub i{background:linear-gradient(90deg,var(--crim),#fbbf24);box-shadow:0 0 10px rgba(251,191,36,.6)}
+
+/* stat tiles: 2px gradient top edge, staggered pop-in, glowing values */
+.card{border-radius:16px;animation:dzPop .6s cubic-bezier(.2,.9,.3,1.25) backwards}
+.card::before{height:2px;background:linear-gradient(90deg,var(--accent),rgba(255,107,122,.85));opacity:.85}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
+.card:nth-child(4){animation-delay:.18s}.card:nth-child(5){animation-delay:.24s}.card:nth-child(6){animation-delay:.3s}
+.card:hover{border-color:rgba(255,255,255,.16)}
+@keyframes dzPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+
+/* charts: draw in left to right when scrolled into view; pulsing dot on the newest point */
+.js-reveal .chart-box canvas{clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.2,.8,.2,1) .2s}
+.js-reveal #mo-box canvas{clip-path:inset(100% 0 0 0)}
+.js-reveal .chart-box.in canvas{clip-path:inset(0 0 0 0)}
+#mo-box canvas{filter:drop-shadow(0 0 6px rgba(96,165,250,.35))}
+.nowping{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:99px;pointer-events:none;display:none;z-index:3;
+  background:var(--pc,#60a5fa);animation:dzPing 2s infinite;transition:opacity .4s 1.6s}
+.js-reveal .chart-box:not(.in) .nowping{opacity:0}
+@keyframes dzPing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc,#60a5fa) 65%,transparent)}80%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* leaderboard: glass rows, gold bars for the podium, hover lift, glowing Jen row */
+.lb-row{background:rgba(7,13,23,.55);border-color:var(--hair);transition:background .2s,border-color .2s}
+.lb-row:hover{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.14)}
+.lb-row:nth-child(-n+3):not(.hl) .lb-bar{background:linear-gradient(90deg,rgba(251,191,36,.03),rgba(251,191,36,.16));border-right-color:rgba(251,191,36,.4)}
+.lb-row.hl{box-shadow:0 0 0 1px rgba(96,165,250,.25),0 0 30px rgba(96,165,250,.22)}
+.lb-row.hl::after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-100%);
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%);animation:dzSweep 5s ease-in-out 1.2s infinite}
+@keyframes dzSweep{0%,40%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.lb-gifts{text-shadow:0 0 14px rgba(255,255,255,.12)}
+.lb-row.hl .lb-gifts{color:#bfdbfe;text-shadow:0 0 16px rgba(96,165,250,.55)}
+.rb.r1{box-shadow:0 0 14px rgba(245,158,11,.7)}
+
+/* recent gifts */
+.dn-item{border-top-color:var(--hair);border-radius:10px;transition:background .2s}
+.dn-item:hover{background:rgba(255,255,255,.035)}
+.dn-avatar{box-shadow:0 0 14px -2px rgba(255,255,255,.25)}
+.dn-amount{text-shadow:0 0 14px rgba(52,211,153,.4)}
+.dn-live-dot{box-shadow:0 0 8px #34d399}
+
+/* year tabs */
+.year-tabs{border-bottom-color:var(--hair)}
+.year-tab.active{text-shadow:0 0 14px rgba(251,191,36,.55);box-shadow:0 2px 12px -4px rgba(251,191,36,.7)}
+
+footer{border-top-color:var(--hair)}
+
+/* panels glide in as they scroll into view (only when JS is running) */
+.js-reveal .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js-reveal .reveal.in{opacity:1;transform:none}
+
+@media(max-width:600px){
+  body header .refresh-note{display:inline-flex;font-size:.7rem;padding:5px 11px;min-height:28px}
+  .nu-ring{width:64px;height:64px}
+  .nu-pct .nu-ring b{font-size:.92rem}
+  .results,.race{border-radius:18px}
+  .chart-box,.lb-box,.donors-box{border-radius:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  .js-reveal .reveal{opacity:1;transform:none}
+  .js-reveal .chart-box canvas{clip-path:none}
+  .js-reveal .chart-box:not(.in) .nowping{opacity:1}
+}
+
 /* Respect the OS "reduce motion" setting: no pulsing, throbbing or flashing.
    Photo rain is left alone — it only ever runs when someone presses Replay. */
 @media (prefers-reduced-motion: reduce){
@@ -474,6 +640,7 @@ footer,footer a,#last-fetch{color:#7c8299}
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="celebration" class="celebration" role="status" aria-live="polite">
   <div class="cel-inner">
@@ -486,7 +653,7 @@ footer,footer a,#last-fetch{color:#7c8299}
 
 <header>
   <div class="title-block">
-    <h1>Jen Varela — Race to #1</h1>
+    <h1><span class="ico">🌲</span> <span class="grad">Jen Varela — Race to #1</span></h1>
     <div class="sub" id="h-sub">Stanford Day of Giving · May 13–14, 2026</div>
   </div>
   <div class="countdown" id="countdown" aria-label="Time remaining">
@@ -524,7 +691,14 @@ footer,footer a,#last-fetch{color:#7c8299}
       <div class="nu-sub" id="nu-sub">—</div>
       <div class="nu-bar"><div class="nu-fill" id="nu-fill" style="width:0%"></div></div>
     </div>
-    <div class="nu-pct"><b id="nu-pct">—</b><span>of the wait done</span></div>
+    <div class="nu-pct">
+      <div class="nu-ring" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><defs><linearGradient id="nuringgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8c1515"/><stop offset=".5" stop-color="#e23b4a"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>
+          <circle class="trk" cx="32" cy="32" r="27"/><circle class="arc" id="nu-arc" cx="32" cy="32" r="27"/></svg>
+        <b id="nu-pct">—</b>
+      </div>
+      <span>of the wait done</span>
+    </div>
   </div>
 
   <div class="results" id="results" hidden>
@@ -617,26 +791,26 @@ footer,footer a,#last-fetch{color:#7c8299}
   </div>
 
   <div class="charts">
-    <div class="chart-box">
+    <div class="chart-box reveal">
       <h2>Gap over time — gifts behind #1 <span class="zoom-note"></span></h2>
       <canvas id="gapChart"></canvas>
     </div>
-    <div class="chart-box">
+    <div class="chart-box reveal">
       <h2>Absolute gift counts <span class="zoom-note"></span></h2>
       <canvas id="absChart"></canvas>
     </div>
-    <div class="chart-box wide" id="mo-box" hidden>
+    <div class="chart-box wide reveal" id="mo-box" hidden>
       <h2>Momentum — gifts per hour <span id="mo-best"></span></h2>
       <div class="chart-wrap"><canvas id="moChart"></canvas></div>
     </div>
   </div>
 
-  <div class="lb-box">
+  <div class="lb-box reveal">
     <h2 id="lb-title">Live Top 10 Leaderboard</h2>
     <div class="lb-rows" id="lb-body"></div>
   </div>
 
-  <div class="donors-box" id="donors-box" hidden>
+  <div class="donors-box reveal" id="donors-box" hidden>
     <h2><span class="dn-live-dot" id="dn-dot"></span> Recent Gifts to Team Jen's Cause</h2>
     <div class="dn-sub" id="dn-sub">Stanford Medicine · latest 5 donations</div>
     <ul class="dn-list" id="dn-list"></ul>
@@ -673,6 +847,57 @@ function esc(s) {
 }
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// ── Look-only motion helpers (no effect on the data) ──────────────────
+// Count a number that is already on screen up from zero, then put back the
+// exact original text. Stops at once if the page writes something newer.
+function countIn(el, dur = 1100) {
+  if (!el || REDUCED_MOTION.matches || document.hidden) return;
+  const orig = el.textContent;
+  const m = orig.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/);
+  if (!m) return;
+  const [, pre, num, post] = m;
+  const to = parseFloat(num.replace(/,/g, ''));
+  if (!isFinite(to) || to === 0) return;
+  const dec = (num.split('.')[1] || '').length, comma = num.includes(',');
+  const fmt = v => {
+    let t = v.toFixed(dec);
+    if (comma) { const [a, b] = t.split('.'); t = Number(a).toLocaleString('en') + (b ? '.' + b : ''); }
+    return pre + t + post;
+  };
+  cancelAnimationFrame(el._raf);
+  const t0 = performance.now();
+  let last = fmt(0);
+  el.textContent = last;
+  const frame = now => {
+    if (el.textContent !== last) return;
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    last = k < 1 ? fmt(to * e) : orig;
+    el.textContent = last;
+    if (k < 1) el._raf = requestAnimationFrame(frame);
+  };
+  el._raf = requestAnimationFrame(frame);
+}
+// First paint only: the headline numbers count up once.
+let _dazzled = false;
+function dazzleIn() {
+  if (_dazzled) return;
+  _dazzled = true;
+  ['nu-pct', 'r-gifts', 'r-gap', 'r-site-raised', 'all-time-amount', 'c-rate', 'ms-gifts', 'ms-donors']
+    .forEach(id => countIn(document.getElementById(id)));
+  document.querySelectorAll('.lane-count').forEach(el => countIn(el));
+}
+// Panels glide in as they scroll into view; charts draw themselves in when they arrive.
+(function () {
+  const els = document.querySelectorAll('.reveal');
+  if (REDUCED_MOTION.matches || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  document.documentElement.classList.add('js-reveal');
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+  }), { threshold: 0.08 });
+  els.forEach(e => io.observe(e));
+})();
 
 Chart.defaults.color = '#7c8299';
 Chart.defaults.font.family = "'Inter','Segoe UI',system-ui,sans-serif";
@@ -750,6 +975,31 @@ const fxPlugin = {
         break;
       }
     });
+    // Look only: a pulsing ring over the newest point of the brightest headline line.
+    let lead = -1;
+    chart.data.datasets.forEach((ds, i) => {
+      if (ds.endDot && ds.glow && chart.isDatasetVisible(i) && (lead < 0 || ds.glow > chart.data.datasets[lead].glow)) lead = i;
+    });
+    const box = chart.canvas.parentNode;
+    let ping = box && box.querySelector(':scope > .nowping');
+    if (box && !ping && lead >= 0) {
+      ping = document.createElement('span');
+      ping.className = 'nowping';
+      box.appendChild(ping);
+    }
+    if (!ping) return;
+    let at = null;
+    if (lead >= 0) {
+      const ds = chart.data.datasets[lead], pts = chart.getDatasetMeta(lead).data;
+      for (let k = Math.min(pts.length, ds.data.length) - 1; k >= 0; k--) {
+        if (ds.data[k] != null) { at = pts[k]; break; }
+      }
+    }
+    if (!at || !isFinite(at.x) || !isFinite(at.y)) { ping.style.display = 'none'; return; }
+    ping.style.setProperty('--pc', chart.data.datasets[lead].borderColor);
+    ping.style.left = (chart.canvas.offsetLeft + at.x) + 'px';
+    ping.style.top  = (chart.canvas.offsetTop + at.y) + 'px';
+    ping.style.display = 'block';
   }
 };
 const TOOLTIP = {
@@ -1287,10 +1537,12 @@ function renderLeaderboard(lb, arch, viewKey) {
 
 // ── Numbers that count up, and "+N" floaters when a gift lands ────────
 function setNum(el, val, prefix = '') {
-  const to = Number(val), from = el._num;
+  const to = Number(val);
+  let from = el._num;
   cancelAnimationFrame(el._raf);
   el._num = to;
   if (!isFinite(to)) { el.textContent = prefix + val; return; }
+  if (from == null) from = 0;                     // first paint counts up from zero (look only)
   if (from == null || !isFinite(from) || from === to || REDUCED_MOTION.matches || document.hidden) {
     el.textContent = prefix + to;
     return;
@@ -1462,6 +1714,7 @@ function renderNextUp(ev, data) {
     (res.teamRaised != null ? ` · ${fmtMoney(res.teamRaised)} raised` : '');
   document.getElementById('nu-fill').style.width = pct.toFixed(1) + '%';
   document.getElementById('nu-pct').textContent  = Math.round(pct) + '%';
+  document.getElementById('nu-arc').style.strokeDashoffset = (169.65 * (1 - pct / 100)).toFixed(2);
 }
 
 // Persistent final-results card for a finished year.
@@ -2141,6 +2394,7 @@ async function load() {
       badge.style.background = 'rgba(251,191,36,.22)';
     }
     updateUI(data);
+    dazzleIn();
   } catch (e) {
     console.error('load failed:', e);
     badge.textContent = '⚠ offline';
