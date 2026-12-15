@@ -655,7 +655,7 @@ footer{border-top-color:var(--hair)}
 .rv-switch.paused button.on::after{display:none}
 @keyframes rvTick{to{width:100%}}
 
-.kart-grid{display:grid;grid-template-columns:138px 1fr 62px;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+.kart-grid{display:grid;grid-template-columns:138px 1fr 62px;grid-template-rows:auto auto auto;column-gap:12px;align-items:center}
 .kart-grid .k-name{font-size:.86rem;font-weight:600;color:#e8eaf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .kart-grid .k-name small{display:block;font:italic 400 1.05rem/1 var(--display);letter-spacing:.5px;color:var(--c);
   text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px color-mix(in srgb,var(--c) 60%,transparent);margin-top:3px}
@@ -663,8 +663,8 @@ footer{border-top-color:var(--hair)}
 .kart-grid .k-count{font-family:var(--display);font-size:1.3rem;color:var(--c);text-align:right;font-variant-numeric:tabular-nums;
   text-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
 .k-jen{--c:var(--jen)}.k-leader{--c:var(--ldr)}.k-second{--c:var(--sec)}
-.k-row1{grid-row:1}.k-row2{grid-row:2}
-.k-road{grid-column:2;grid-row:1/3;position:relative;height:124px;border-radius:12px;overflow:hidden;
+.k-row1{grid-row:2}.k-row2{grid-row:3}
+.k-road{grid-column:2;grid-row:2/4;position:relative;height:124px;border-radius:0 0 12px 12px;overflow:hidden;
   background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 70%,rgba(0,0,0,.3)),#272b36;
   box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 10px 30px -14px rgba(0,0,0,.8)}
 .k-road::before,.k-road::after{content:"";position:absolute;left:0;right:0;height:6px;z-index:1;
@@ -677,6 +677,19 @@ footer{border-top-color:var(--hair)}
 .k-start{position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.35)}
 .k-mark{position:absolute;top:2px;bottom:2px;z-index:1;border-left:2px dashed rgba(253,230,138,.8)}
 .k-mark[hidden]{display:none}
+
+/* Stanford campus scenery above the road: landmarks sit at fixed points along
+   the track, so the karts drive past them as the counts climb. */
+.k-scene{grid-column:2;grid-row:1;position:relative;height:48px;border-radius:12px 12px 0 0;overflow:hidden;
+  background:linear-gradient(180deg,#1e2a4a 0%,#3b3357 55%,#6b4a5a 100%)}
+.k-scene::before{content:"";position:absolute;left:-2%;right:-2%;bottom:0;height:22px;opacity:.9;
+  background:radial-gradient(60% 100% at 20% 100%,#2f4a3a 60%,transparent 61%),radial-gradient(50% 90% at 75% 100%,#2a4434 60%,transparent 61%),
+             radial-gradient(40% 70% at 50% 100%,#34503f 60%,transparent 61%)}
+.k-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:#3e6b3f}
+.k-lm{position:absolute;bottom:3px;transform:translateX(-50%);transform-origin:50% 100%;z-index:1}
+.k-lm svg{display:block}
+.k-lm.here svg{filter:drop-shadow(0 0 6px rgba(253,230,138,.85))}
+.k-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6}
 @keyframes kDash{to{background-position:-34px 0}}
 @keyframes kCurb{to{background-position:-28px 0}}
 .kart{--kw:68px;position:absolute;width:var(--kw);height:54px;z-index:3;transform:translateX(-100%);transition:left 1.4s cubic-bezier(.2,.8,.2,1)}
@@ -693,7 +706,7 @@ footer{border-top-color:var(--hair)}
   background:linear-gradient(90deg,transparent,var(--c));box-shadow:0 7px 0 -1px color-mix(in srgb,var(--c) 60%,transparent)}
 @keyframes kBob{to{transform:translateY(-1.5px)}}
 @keyframes kSpin{to{transform:rotate(360deg)}}
-.k-hud{grid-column:1/-1;grid-row:3;margin-top:9px;font-size:.78rem;line-height:1.45;color:#cbd5e1}
+.k-hud{grid-column:1/-1;grid-row:4;margin-top:9px;font-size:.78rem;line-height:1.45;color:#cbd5e1}
 .k-hud b{color:#fde68a}
 .k-hud .k-camp{color:var(--mute)}
 .race.replaying .kart{transition:left .18s linear}
@@ -704,6 +717,7 @@ footer{border-top-color:var(--hair)}
   .kart-grid .k-name small{font-size:.92rem}
   .kart-grid .k-count{font-size:1.05rem}
   .k-road{height:116px}
+  .k-scene{height:40px}.k-lm{transform:translateX(-50%) scale(.82)}
   .kart{--kw:62px;height:49px}.kart.lane2{top:60px}
   .kart-head .ph{font-size:.5rem}
 }
@@ -828,6 +842,7 @@ footer{border-top-color:var(--hair)}
       <div class="rv rv-bars" id="rv-bars"><div class="race-lanes" id="race-lanes"></div></div>
       <div class="rv rv-kart off" id="rv-kart" hidden aria-label="Kart race view">
         <div class="kart-grid">
+          <div class="k-scene" id="k-scene" aria-hidden="true"></div>
           <div class="k-name k-row1" data-k="1"><span></span><small></small></div>
           <div class="k-road" id="k-road">
             <div class="k-start"></div><div class="k-dash"></div><div class="k-mark" id="k-mark" hidden></div><div class="k-flag"></div>
@@ -1790,6 +1805,46 @@ function refreshJenHeads() {
   document.querySelectorAll('.kart-head.jen').forEach(h => { h.innerHTML = jenHeadHtml(); });
 }
 
+// Stanford landmarks along the track, at a share of the way to the finish.
+// Simple original drawings (not photos or logos), sized for a phone.
+const SANDSTONE = '#d8bd8f', TILE = '#b5482f';
+const LANDMARKS = [
+  { at: 4,  name: 'Palm Drive', w: 44, h: 34, svg:
+    [6, 20, 34].map(x => `<path d="M${x} 34Q${x + 1} 20 ${x + 3} 10" stroke="#8a6a44" stroke-width="2" fill="none"/>
+      <path d="M${x + 3} 10q-7-1-9 4M${x + 3} 10q7-1 9 4M${x + 3} 10q-5-5-9-4M${x + 3} 10q5-5 9-4M${x + 3} 10v-5" stroke="#3f8f4f" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join('') },
+  { at: 20, name: 'the Oval', w: 46, h: 16, svg:
+    `<ellipse cx="23" cy="10" rx="22" ry="5.5" fill="#4c9a52"/><path d="M27 7.2q-4-1.6-6 0t2 2.6q4 1.2 1.8 2.6t-6.2-.2" stroke="#e23b4a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` },
+  { at: 38, name: 'Memorial Church', w: 50, h: 36, svg:
+    `<path d="M2 36V20h46v16z" fill="${SANDSTONE}"/><path d="M10 20 25 7 40 20z" fill="${TILE}"/><rect x="14" y="13" width="22" height="7" fill="#e9c46a"/>
+     <path d="M14 13h22" stroke="#7a5a2e" stroke-width=".8"/>
+     ${[6, 17, 28, 39].map(x => `<path d="M${x} 36v-8a3 3 0 0 1 6 0v8z" fill="#7a5a2e"/>`).join('')}
+     <path d="M2 20h46" stroke="${TILE}" stroke-width="2"/>` },
+  { at: 56, name: 'Hoover Tower', w: 22, h: 46, svg:
+    `<rect x="5" y="14" width="12" height="32" fill="${SANDSTONE}"/><rect x="4" y="12" width="14" height="3" fill="#c7a878"/>
+     <rect x="7.5" y="16" width="2" height="6" fill="#5b4630"/><rect x="12.5" y="16" width="2" height="6" fill="#5b4630"/>
+     <path d="M6 12q5-10 10 0z" fill="${TILE}"/><path d="M11 3v-3" stroke="#e9c46a" stroke-width="1.2"/>
+     <path d="M2 46h18" stroke="#c7a878" stroke-width="2"/>` },
+  { at: 74, name: 'Stanford Stadium', w: 54, h: 26, svg:
+    `<path d="M2 26 6 12h42l4 14z" fill="#8c1515"/><path d="M6 12h42" stroke="#f1f5f9" stroke-width="1.4"/>
+     <path d="M10 16h34M8 20h38" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+     <path d="M4 12V2M50 12V2" stroke="#cbd5e1" stroke-width="1.4"/><rect x="1" y="0" width="6" height="3" fill="#fde68a"/><rect x="47" y="0" width="6" height="3" fill="#fde68a"/>` },
+  { at: 90, name: 'the Dish', w: 40, h: 38, svg:
+    `<path d="M0 38q20-14 40 0z" fill="#5a8a4a"/><path d="M20 30l-5-11M20 30l5-11" stroke="#cbd5e1" stroke-width="1.6"/>
+     <path d="M7 14a14 9 -20 0 0 26 -6z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/><path d="M20 11l4-7" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="24.5" cy="3.5" r="1.4" fill="#cbd5e1"/>` },
+];
+function landmarkNear(pct) {
+  return LANDMARKS.reduce((a, b) => Math.abs(b.at - pct) < Math.abs(a.at - pct) ? b : a);
+}
+function renderScene() {
+  const sc = document.getElementById('k-scene');
+  if (sc.dataset.built) return;
+  sc.dataset.built = '1';
+  let stars = '';
+  for (let i = 0; i < 14; i++) stars += `<i class="k-star" style="left:${(i * 37 + 11) % 100}%;top:${(i * 13 + 3) % 22}px"></i>`;
+  sc.innerHTML = stars + LANDMARKS.map((l, i) =>
+    `<div class="k-lm" data-i="${i}" style="left:${l.at}%" title="${l.name}"><svg width="${l.w}" height="${l.h}" viewBox="0 0 ${l.w} ${l.h}">${l.svg}</svg></div>`).join('');
+}
+
 function renderKart(lanes, scale, opts = {}) {
   const view = document.getElementById('rv-kart');
   const jen  = lanes.find(l => l.key === 'jen');
@@ -1799,6 +1854,7 @@ function renderKart(lanes, scale, opts = {}) {
   const rival = others.reduce((a, b) => Math.abs(b.gifts - jen.gifts) < Math.abs(a.gifts - jen.gifts) ? b : a);
   const pair  = [jen, rival].sort((a, b) => b.gifts - a.gifts || (a.key === 'jen' ? -1 : 1));
   view.hidden = false;
+  renderScene();
   const firstTime = !_rv.ok;
   _rv.ok = true;
 
@@ -1844,6 +1900,7 @@ function renderKart(lanes, scale, opts = {}) {
 
   const gap = Math.abs(jen.gifts - rival.gifts);
   const camp = campaignOf(rival.name);
+  const lmJen = landmarkNear(Math.min(100, jen.gifts / scale * 100));
   const first = String(rival.name || '').split(/\s+/)[0] || 'the rival';
   document.getElementById('k-hud').innerHTML =
     (opts.tied && laneRank(jen.tag) === 1 && laneRank(rival.tag) === 1
@@ -1851,7 +1908,9 @@ function renderKart(lanes, scale, opts = {}) {
      : gap === 0 ? `🏁 Wheel to wheel with ${esc(first)}`
      : jen.gifts > rival.gifts ? `🏁 Jen leads ${esc(first)} by <b>${gap}</b> gift${gap === 1 ? '' : 's'}`
      : `🏁 Jen trails ${esc(first)} by <b>${gap}</b> gift${gap === 1 ? '' : 's'}`)
-    + (camp ? ` <span class="k-camp">· ${esc(first)} rides for ${esc(camp)}</span>` : '');
+    + (camp ? ` <span class="k-camp">· ${esc(first)} rides for ${esc(camp)}</span>` : '')
+    + `<br><span class="k-camp">📍 Jen is ${jen.gifts >= scale * .985 ? 'crossing the finish line' : 'passing ' + esc(lmJen.name)}</span>`;
+  document.querySelectorAll('#k-scene .k-lm').forEach(e => e.classList.toggle('here', +e.dataset.i === LANDMARKS.indexOf(lmJen)));
 
   if (firstTime) { syncRvSwitch(); scheduleRv(); }
 }
