@@ -679,23 +679,21 @@ footer{border-top-color:var(--hair)}
 .k-mark[hidden]{display:none}
 @keyframes kDash{to{background-position:-34px 0}}
 @keyframes kCurb{to{background-position:-28px 0}}
-.kart{position:absolute;width:68px;height:54px;z-index:3;transition:left 1.4s cubic-bezier(.2,.8,.2,1)}
+.kart{--kw:68px;position:absolute;width:var(--kw);height:54px;z-index:3;transform:translateX(-100%);transition:left 1.4s cubic-bezier(.2,.8,.2,1)}
 .kart.lane1{top:6px}.kart.lane2{top:64px}
 .kart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:kBob .5s ease-in-out infinite alternate}
 .kart .wheel{animation:kSpin .45s linear infinite;transform-box:fill-box;transform-origin:center}
-.kart-head{position:absolute;left:26.5%;top:0;width:35%;height:44%;border-radius:50%;overflow:hidden;
+.kart-head{position:absolute;left:24%;top:-4%;width:39%;height:49%;border-radius:50%;overflow:hidden;
   animation:kBob .5s ease-in-out infinite alternate;box-shadow:0 0 0 2px #0b0d14,0 0 0 3.5px var(--c),0 0 12px color-mix(in srgb,var(--c) 70%,transparent)}
 .kart-head img{width:100%;height:100%;object-fit:cover;display:block}
 .kart-head svg{position:static;width:100%;height:100%;animation:none}
 .kart-head .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#93c5fd,#1d4ed8);
   color:#fff;font:800 .62rem/1 'Inter',system-ui,sans-serif;letter-spacing:.3px}
-.kart .k-tag{position:absolute;right:-4px;top:-2px;z-index:4;font:italic 400 .62rem/1 var(--display);color:#0b0d14;
-  background:var(--c);border-radius:5px;padding:3px 5px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .kart.lead::before{content:"";position:absolute;left:-26px;top:22px;width:24px;height:3px;border-radius:2px;opacity:.7;
   background:linear-gradient(90deg,transparent,var(--c));box-shadow:0 7px 0 -1px color-mix(in srgb,var(--c) 60%,transparent)}
 @keyframes kBob{to{transform:translateY(-1.5px)}}
 @keyframes kSpin{to{transform:rotate(360deg)}}
-.k-hud{grid-column:1/-1;grid-row:3;margin-top:9px;font-size:.78rem;color:#cbd5e1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.k-hud{grid-column:1/-1;grid-row:3;margin-top:9px;font-size:.78rem;line-height:1.45;color:#cbd5e1}
 .k-hud b{color:#fde68a}
 .k-hud .k-camp{color:var(--mute)}
 .race.replaying .kart{transition:left .18s linear}
@@ -705,8 +703,8 @@ footer{border-top-color:var(--hair)}
   .kart-grid .k-name{font-size:.76rem}
   .kart-grid .k-name small{font-size:.92rem}
   .kart-grid .k-count{font-size:1.05rem}
-  .k-road{height:104px}
-  .kart{width:56px;height:44.5px}.kart.lane2{top:54px}
+  .k-road{height:116px}
+  .kart{--kw:62px;height:49px}.kart.lane2{top:60px}
   .kart-head .ph{font-size:.5rem}
 }
 @media (prefers-reduced-motion: reduce){
@@ -1824,21 +1822,20 @@ function renderKart(lanes, scale, opts = {}) {
     if (!k || k.dataset.sig !== sig) {
       if (k) k.remove();
       k = document.createElement('div');
-      k.id = id; k.dataset.sig = sig; k.style.left = '0px';
+      k.id = id; k.dataset.sig = sig; k.style.left = 'var(--kw)';
       const color = isJen ? '#60a5fa' : rivalColor;
       k.innerHTML = kartBody(color, rank || '?')
         + (isJen ? `<div class="kart-head jen">${jenHeadHtml()}</div>`
                  : `<div class="kart-head"><svg viewBox="0 0 24 24" aria-hidden="true">${rivalHelmet(campaignOf(l.name), color)}</svg></div>`)
-        + '<span class="k-tag"></span>';
+        ;
       road.appendChild(k);
       void k.offsetWidth;                               // drive in from the start line
     }
     k.className = `kart ${cls} lane${slot}` + (i === 0 && pair[0].gifts !== pair[1].gifts ? ' lead' : '');
     k.style.setProperty('--c', isJen ? 'var(--jen)' : (l.key === 'leader' ? 'var(--ldr)' : 'var(--sec)'));
-    k.querySelector('.k-tag').textContent = l.gifts;
     const t = k.querySelector('svg text'); if (t) t.textContent = rank || '?';
     const pct = Math.min(100, l.gifts / scale * 100);
-    k.style.left = `max(0px, calc(${pct.toFixed(2)}% - ${k.offsetWidth || 68}px))`;
+    k.style.left = `max(var(--kw), ${pct.toFixed(2)}%)`;
   });
 
   const markEl = document.getElementById('k-mark');
