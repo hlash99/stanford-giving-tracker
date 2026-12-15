@@ -655,71 +655,42 @@ footer{border-top-color:var(--hair)}
 .rv-switch.paused button.on::after{display:none}
 @keyframes rvTick{to{width:100%}}
 
-.kart-grid{display:grid;grid-template-columns:138px 1fr 62px;grid-template-rows:auto auto auto;column-gap:12px;align-items:center}
-.kart-grid .k-name{font-size:.86rem;font-weight:600;color:#e8eaf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.kart-grid .k-name small{display:block;font:italic 400 1.05rem/1 var(--display);letter-spacing:.5px;color:var(--c);
-  text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px color-mix(in srgb,var(--c) 60%,transparent);margin-top:3px}
-.kart-grid .k-name small sup{font-size:.6em;vertical-align:.45em}
-.kart-grid .k-count{font-family:var(--display);font-size:1.3rem;color:var(--c);text-align:right;font-variant-numeric:tabular-nums;
-  text-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
 .k-jen{--c:var(--jen)}.k-leader{--c:var(--ldr)}.k-second{--c:var(--sec)}
-.k-row1{grid-row:2}.k-row2{grid-row:3}
-.k-road{grid-column:2;grid-row:2/4;position:relative;height:124px;border-radius:0 0 12px 12px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 70%,rgba(0,0,0,.3)),#272b36;
-  box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 10px 30px -14px rgba(0,0,0,.8)}
-.k-road::before,.k-road::after{content:"";position:absolute;left:0;right:0;height:6px;z-index:1;
-  background:repeating-linear-gradient(90deg,#e23b4a 0 14px,#f8fafc 14px 28px);animation:kCurb 1.1s linear infinite}
-.k-road::before{top:0}.k-road::after{bottom:0}
-.k-dash{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;opacity:.55;
-  background:repeating-linear-gradient(90deg,#fde68a 0 16px,transparent 16px 34px);animation:kDash .9s linear infinite}
-.k-flag{position:absolute;right:0;top:6px;bottom:6px;width:12px;z-index:1;opacity:.9;
-  background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/12px 12px}
-.k-start{position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.35)}
-.k-mark{position:absolute;top:2px;bottom:2px;z-index:1;border-left:2px dashed rgba(253,230,138,.8)}
-.k-mark[hidden]{display:none}
 
-/* Stanford campus scenery above the road: landmarks sit at fixed points along
-   the track, so the karts drive past them as the counts climb. */
-.k-scene{grid-column:2;grid-row:1;position:relative;height:48px;border-radius:12px 12px 0 0;overflow:hidden;
-  background:linear-gradient(180deg,#1e2a4a 0%,#3b3357 55%,#6b4a5a 100%)}
-.k-scene::before{content:"";position:absolute;left:-2%;right:-2%;bottom:0;height:22px;opacity:.9;
-  background:radial-gradient(60% 100% at 20% 100%,#2f4a3a 60%,transparent 61%),radial-gradient(50% 90% at 75% 100%,#2a4434 60%,transparent 61%),
-             radial-gradient(40% 70% at 50% 100%,#34503f 60%,transparent 61%)}
-.k-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:#3e6b3f}
-.k-lm{position:absolute;bottom:3px;transform:translateX(-50%);transform-origin:50% 100%;z-index:1}
-.k-lm svg{display:block}
-.k-lm.here svg{filter:drop-shadow(0 0 6px rgba(253,230,138,.85))}
-.k-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6}
-@keyframes kDash{to{background-position:-34px 0}}
-@keyframes kCurb{to{background-position:-28px 0}}
-.kart{--kw:68px;position:absolute;width:var(--kw);height:54px;z-index:3;transform:translateX(-100%);transition:left 1.4s cubic-bezier(.2,.8,.2,1)}
-.kart.lane1{top:6px}.kart.lane2{top:64px}
-.kart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:kBob .5s ease-in-out infinite alternate}
-.kart .wheel{animation:kSpin .45s linear infinite;transform-box:fill-box;transform-origin:center}
-.kart-head{position:absolute;left:24%;top:-4%;width:39%;height:49%;border-radius:50%;overflow:hidden;
-  animation:kBob .5s ease-in-out infinite alternate;box-shadow:0 0 0 2px #0b0d14,0 0 0 3.5px var(--c),0 0 12px color-mix(in srgb,var(--c) 70%,transparent)}
+/* 3D chase view: a canvas draws the road receding to the horizon, the campus
+   passing at the sides and the skyline; the two karts (seen from behind) and
+   the standings board sit on top as HTML so the faces and numbers stay sharp. */
+.k3d{position:relative;height:200px;border-radius:14px;overflow:hidden;background:#1b2240;
+  box-shadow:0 0 0 1px rgba(255,255,255,.07) inset,0 14px 34px -18px rgba(0,0,0,.9)}
+.k3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kart3{position:absolute;left:0;top:0;width:96px;height:72px;transform-origin:50% 100%;will-change:transform}
+.kart3 svg.k3-body{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:kBob .42s ease-in-out infinite alternate}
+.kart3 .tread{animation:kTread .24s linear infinite}
+.kart3 .kart-head{left:31%;top:-24%;width:38%;height:51%;animation:kBob .42s ease-in-out infinite alternate}
+.kart-head{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 2px #0b0d14,0 0 0 3.5px var(--c),0 0 12px color-mix(in srgb,var(--c) 70%,transparent)}
 .kart-head img{width:100%;height:100%;object-fit:cover;display:block}
-.kart-head svg{position:static;width:100%;height:100%;animation:none}
+.kart-head svg{width:100%;height:100%;display:block}
 .kart-head .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#93c5fd,#1d4ed8);
-  color:#fff;font:800 .62rem/1 'Inter',system-ui,sans-serif;letter-spacing:.3px}
-.kart.lead::before{content:"";position:absolute;left:-26px;top:22px;width:24px;height:3px;border-radius:2px;opacity:.7;
-  background:linear-gradient(90deg,transparent,var(--c));box-shadow:0 7px 0 -1px color-mix(in srgb,var(--c) 60%,transparent)}
+  color:#fff;font:800 .7rem/1 'Inter',system-ui,sans-serif;letter-spacing:.3px}
+.k3-tag{position:absolute;left:0;top:0;padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none;
+  font:800 .64rem/1.25 'Inter',system-ui,sans-serif;color:#0b0d14;background:var(--c);box-shadow:0 2px 8px rgba(0,0,0,.55)}
+.k3-board{position:absolute;left:8px;top:8px;z-index:500;display:grid;gap:3px}
+.k3-row{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:7px;padding:3px 9px 3px 6px;border-radius:8px;
+  background:rgba(11,13,20,.66);border-left:3px solid var(--c)}
+.k3-row .p{font:italic 400 .98rem/1 var(--display);color:var(--c);min-width:2.2em;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.k3-row .p sup{font-size:.6em;vertical-align:.4em}
+.k3-row .n{font-size:.74rem;font-weight:600;color:#e8eaf0;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k3-row .g{font:400 .95rem/1 var(--display);color:var(--c);font-variant-numeric:tabular-nums}
 @keyframes kBob{to{transform:translateY(-1.5px)}}
-@keyframes kSpin{to{transform:rotate(360deg)}}
-.k-hud{grid-column:1/-1;grid-row:4;margin-top:9px;font-size:.78rem;line-height:1.45;color:#cbd5e1}
+@keyframes kTread{to{transform:translateY(6px)}}
+.k-hud{margin-top:9px;font-size:.78rem;line-height:1.45;color:#cbd5e1}
 .k-hud b{color:#fde68a}
 .k-hud .k-camp{color:var(--mute)}
-.race.replaying .kart{transition:left .18s linear}
 @media(max-width:600px){
   .race-head .rv-switch{order:2}
-  .kart-grid{grid-template-columns:86px 1fr 46px;column-gap:8px}
-  .kart-grid .k-name{font-size:.76rem}
-  .kart-grid .k-name small{font-size:.92rem}
-  .kart-grid .k-count{font-size:1.05rem}
-  .k-road{height:116px}
-  .k-scene{height:40px}.k-lm{transform:translateX(-50%) scale(.82)}
-  .kart{--kw:62px;height:49px}.kart.lane2{top:60px}
-  .kart-head .ph{font-size:.5rem}
+  .k3d{height:184px}
+  .k3-row .n{max-width:6.5em;font-size:.7rem}
 }
 @media (prefers-reduced-motion: reduce){
   .race-stage>.rv{transition:none}
@@ -841,17 +812,11 @@ footer{border-top-color:var(--hair)}
     <div class="race-stage" id="race-stage">
       <div class="rv rv-bars" id="rv-bars"><div class="race-lanes" id="race-lanes"></div></div>
       <div class="rv rv-kart off" id="rv-kart" hidden aria-label="Kart race view">
-        <div class="kart-grid">
-          <div class="k-scene" id="k-scene" aria-hidden="true"></div>
-          <div class="k-name k-row1" data-k="1"><span></span><small></small></div>
-          <div class="k-road" id="k-road">
-            <div class="k-start"></div><div class="k-dash"></div><div class="k-mark" id="k-mark" hidden></div><div class="k-flag"></div>
-          </div>
-          <div class="k-count k-row1" data-k="1"></div>
-          <div class="k-name k-row2" data-k="2"><span></span><small></small></div>
-          <div class="k-count k-row2" data-k="2"></div>
-          <div class="k-hud" id="k-hud"></div>
+        <div class="k3d" id="k3d">
+          <canvas id="k3d-cv" aria-hidden="true"></canvas>
+          <div class="k3-board" id="k3-board"></div>
         </div>
+        <div class="k-hud" id="k-hud"></div>
       </div>
     </div>
     <div class="closeup" id="closeup" hidden>
@@ -1782,20 +1747,27 @@ function rivalHelmet(campaign, color) {
     return dome(color) + visor + '<path d="M6.5 17.5V11l3-1" stroke="#fff" stroke-width="1.3" fill="none"/><circle cx="5.8" cy="17.6" r="1.4" fill="#fff"/>';
   return dome(color) + '<path d="M3.4 8Q12 .6 20.6 8" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>' + visor;   // racing helmet
 }
-function kartBody(color, n) {
-  return `<svg viewBox="0 0 68 54" aria-hidden="true">
-    <ellipse cx="34" cy="51.5" rx="30" ry="2.6" fill="rgba(0,0,0,.45)"/>
-    <path d="M4 26h9v3H7.5v6H5z" fill="#0b0d14"/>
-    <path d="M22 34V24Q22 18 29 18Q37 18 38 25L38 34Z" fill="${color}" stroke="#0b0d14" stroke-width="1.2"/>
-    <path d="M30 23L41 26" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
-    <path d="M30 23L41 26" stroke="#0b0d14" stroke-width="1" stroke-linecap="round" opacity=".35"/>
-    <ellipse cx="43" cy="25.5" rx="1.6" ry="4" fill="#1f2937" stroke="#0b0d14" stroke-width=".8"/>
-    <path d="M5 40Q5 33 12 33H40L45 29H51Q58 29 62 36L65 39Q66.5 42.5 62.5 43.5H9Q5 43.5 5 40Z" fill="${color}" stroke="#0b0d14" stroke-width="1.3"/>
-    <path d="M10 37H40" stroke="rgba(255,255,255,.45)" stroke-width="1.6" stroke-linecap="round"/>
-    <circle cx="53" cy="37" r="4.3" fill="#f8fafc" stroke="#0b0d14" stroke-width=".9"/>
-    <text x="53" y="39.3" text-anchor="middle" font-family="Archivo Black,system-ui" font-size="6" fill="#0b0d14">${n}</text>
-    <g class="wheel"><circle cx="15" cy="45" r="7.2" fill="#111827" stroke="#0b0d14" stroke-width="1"/><circle cx="15" cy="45" r="3" fill="#9ca3af"/><path d="M15 39v12M9 45h12" stroke="#4b5563" stroke-width="1.2"/></g>
-    <g class="wheel"><circle cx="54" cy="46" r="6.2" fill="#111827" stroke="#0b0d14" stroke-width="1"/><circle cx="54" cy="46" r="2.6" fill="#9ca3af"/><path d="M54 40.8v10.4M48.8 46h10.4" stroke="#4b5563" stroke-width="1.2"/></g>
+// A kart seen from behind: wide rear tyres (the tread rolls), number plate,
+// two exhausts, and the driver's shoulders under the head.
+function kartRear(color, n, uid) {
+  let tread = '';
+  for (let i = 0; i < 8; i++) tread += `M4 ${32 + i * 6}h20M72 ${32 + i * 6}h20`;
+  return `<svg class="k3-body" viewBox="0 0 96 72" aria-hidden="true">
+    <defs><clipPath id="tc-${uid}"><rect x="4" y="38" width="20" height="30" rx="5"/><rect x="72" y="38" width="20" height="30" rx="5"/></clipPath></defs>
+    <ellipse cx="48" cy="68.5" rx="47" ry="4" fill="rgba(0,0,0,.5)"/>
+    <rect x="4" y="38" width="20" height="30" rx="5" fill="#111827"/><rect x="72" y="38" width="20" height="30" rx="5" fill="#111827"/>
+    <g clip-path="url(#tc-${uid})"><path class="tread" d="${tread}" stroke="#374151" stroke-width="2"/></g>
+    <rect x="4" y="38" width="20" height="30" rx="5" fill="none" stroke="#0b0d14" stroke-width="1.4"/><rect x="72" y="38" width="20" height="30" rx="5" fill="none" stroke="#0b0d14" stroke-width="1.4"/>
+    <rect x="20" y="50" width="56" height="5" fill="#4b5563"/>
+    <path d="M30 34Q30 19 48 18Q66 19 66 34Z" fill="#1e293b" stroke="#0b0d14" stroke-width="1.3"/>
+    <path d="M36 22Q48 17 60 22" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M18 44Q18 33 28 32H68Q78 33 78 44V56Q78 60 74 60H22Q18 60 18 56Z" fill="${color}" stroke="#0b0d14" stroke-width="1.5"/>
+    <path d="M25 39H71" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="21" y="44" width="7" height="4" rx="1.2" fill="#ef4444"/><rect x="68" y="44" width="7" height="4" rx="1.2" fill="#ef4444"/>
+    <rect x="38" y="44" width="20" height="12" rx="2.5" fill="#f8fafc" stroke="#0b0d14"/>
+    <text x="48" y="53.4" text-anchor="middle" font-family="Archivo Black,system-ui" font-size="9" fill="#0b0d14">${n}</text>
+    <circle cx="30" cy="58" r="3.2" fill="#9ca3af" stroke="#0b0d14"/><circle cx="30" cy="58" r="1.5" fill="#111"/>
+    <circle cx="66" cy="58" r="3.2" fill="#9ca3af" stroke="#0b0d14"/><circle cx="66" cy="58" r="1.5" fill="#111"/>
   </svg>`;
 }
 function jenHeadHtml() {
@@ -1806,12 +1778,11 @@ function refreshJenHeads() {
 }
 
 // Stanford landmarks along the track, at a share of the way to the finish.
-// Simple original drawings (not photos or logos), sized for a phone.
+// Simple original drawings (not photos or logos). Palm Drive is drawn as the
+// palms lining the first stretch; the rest stand beside the road.
 const SANDSTONE = '#d8bd8f', TILE = '#b5482f';
 const LANDMARKS = [
-  { at: 4,  name: 'Palm Drive', w: 44, h: 34, svg:
-    [6, 20, 34].map(x => `<path d="M${x} 34Q${x + 1} 20 ${x + 3} 10" stroke="#8a6a44" stroke-width="2" fill="none"/>
-      <path d="M${x + 3} 10q-7-1-9 4M${x + 3} 10q7-1 9 4M${x + 3} 10q-5-5-9-4M${x + 3} 10q5-5 9-4M${x + 3} 10v-5" stroke="#3f8f4f" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join('') },
+  { at: 4,  name: 'Palm Drive', w: 44, h: 34, svg: '' },
   { at: 20, name: 'the Oval', w: 46, h: 16, svg:
     `<ellipse cx="23" cy="10" rx="22" ry="5.5" fill="#4c9a52"/><path d="M27 7.2q-4-1.6-6 0t2 2.6q4 1.2 1.8 2.6t-6.2-.2" stroke="#e23b4a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` },
   { at: 38, name: 'Memorial Church', w: 50, h: 36, svg:
@@ -1835,15 +1806,231 @@ const LANDMARKS = [
 function landmarkNear(pct) {
   return LANDMARKS.reduce((a, b) => Math.abs(b.at - pct) < Math.abs(a.at - pct) ? b : a);
 }
-function renderScene() {
-  const sc = document.getElementById('k-scene');
-  if (sc.dataset.built) return;
-  sc.dataset.built = '1';
-  let stars = '';
-  for (let i = 0; i < 14; i++) stars += `<i class="k-star" style="left:${(i * 37 + 11) % 100}%;top:${(i * 13 + 3) % 22}px"></i>`;
-  sc.innerHTML = stars + LANDMARKS.map((l, i) =>
-    `<div class="k-lm" data-i="${i}" style="left:${l.at}%" title="${l.name}"><svg width="${l.w}" height="${l.h}" viewBox="0 0 ${l.w} ${l.h}">${l.svg}</svg></div>`).join('');
+
+// ── 3D chase camera ────────────────────────────────────────────────────
+// Classic pseudo-3D road: the track is cut into short segments, each one
+// projected onto the screen, nearer ones bigger. The camera sits behind
+// whichever of the two karts is behind, so both are always in view, and the
+// distance between them is the real gift gap on the same scale as the bars
+// (100% = the finish). Gentle bends make it feel like a drive; the curves are
+// decoration only. One frame is a few hundred filled shapes, so it is light
+// on a phone; it only animates while the kart view is showing.
+const K3 = { z: 0, anim: null, idle: 0, phase: 0, pair: null, scale: 1, mark: null, W: 0, H: 0, dpr: 0, ctx: null, imgs: null, els: {} };
+const K3_SEG = 200, K3_PCT = 1000, K3_DRAW = 150, K3_CAMH = 1000, K3_CAMD = .84, K3_ROAD = 1100, K3_KART = 860, K3_MAXGAP = 24;
+const k3Raf = window.requestAnimationFrame ? f => window.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
+function k3Curve(i) { const t = i * K3_SEG / K3_PCT; return 2 * Math.sin(t / 6.5) * Math.sin(t / 15 + .8); }
+function k3Imgs() {
+  if (K3.imgs) return K3.imgs;
+  K3.imgs = LANDMARKS.map(l => {
+    const im = new Image();
+    if (!l.svg) return im;
+    im.onload = () => { im.ok = true; if (_rv.cur === 'kart') k3Draw(); };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${l.w * 4}" height="${l.h * 4}" viewBox="0 0 ${l.w} ${l.h}">${l.svg}</svg>`);
+    return im;
+  });
+  return K3.imgs;
 }
+function k3Size() {
+  const box = document.getElementById('k3d'), cv = document.getElementById('k3d-cv');
+  const W = box.clientWidth, H = box.clientHeight;
+  if (!W || !H) return false;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (K3.W !== W || K3.H !== H || K3.dpr !== dpr) {
+    K3.W = W; K3.H = H; K3.dpr = dpr;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    K3.ctx = (cv.getContext && cv.getContext('2d')) || null;
+    if (K3.ctx) K3.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  return true;
+}
+function k3Target() { return K3.pair ? Math.min(100, K3.pair[1].gifts / K3.scale * 100) : 0; }
+
+function k3Draw() {
+  if (!K3.pair || !k3Size()) return;
+  const { W, H, ctx } = K3, F = H, HZ = H * .36;
+  const zk = K3_CAMD * K3_CAMH * F / (H * .9 - HZ);           // camera → the rear kart
+  const camZ = K3.z * K3_PCT - zk;
+  const base = Math.floor(camZ / K3_SEG);
+  const segs = [];
+  let x = 0, dx = -k3Curve(base) * ((camZ - base * K3_SEG) / K3_SEG);
+  for (let n = 0; n < K3_DRAW; n++) {
+    const i = base + n, z1 = i * K3_SEG - camZ;
+    segs.push({ i, z1, z2: z1 + K3_SEG, x1: x, x2: x + dx });
+    x += dx; dx += k3Curve(i);
+  }
+  const P = (wx, z) => { const s = K3_CAMD / Math.max(z, 30) * F; return { x: W / 2 + wx * s, y: HZ + K3_CAMH * s, s }; };
+  const iFin  = Math.round(100 * K3_PCT / K3_SEG);
+  const iMark = K3.mark ? Math.round(Math.min(100, K3.mark.gifts / K3.scale * 100) * K3_PCT / K3_SEG) : null;
+  const lmSeg = LANDMARKS.map(l => Math.round(l.at * K3_PCT / K3_SEG));
+
+  if (ctx) {
+    const sway = k3Curve(base) * 12;
+    // Sky, stars, the Santa Cruz Mountains, the foothills with the Dish, Hoover Tower on the skyline.
+    let g = ctx.createLinearGradient(0, 0, 0, HZ);
+    g.addColorStop(0, '#121a36'); g.addColorStop(.6, '#3a3158'); g.addColorStop(1, '#8a5a63');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, HZ + 1);
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    for (let k = 0; k < 18; k++) ctx.fillRect(((k * 97 + 13) % 100) / 100 * W, ((k * 37 + 5) % 60) / 100 * HZ * .75, 1.4, 1.4);
+    ctx.fillStyle = '#2a2f4d'; ctx.beginPath(); ctx.moveTo(0, HZ);
+    for (let k = 0; k <= 14; k++) ctx.lineTo(k / 14 * W, HZ - H * (.065 + .035 * Math.sin(k * 1.7 + 1) + .018 * Math.sin(k * 3.3)));
+    ctx.lineTo(W, HZ); ctx.fill();
+    ctx.fillStyle = '#2b4434';
+    ctx.beginPath(); ctx.ellipse(W * .8 + sway, HZ, W * .3, H * .085, 0, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(W * .14 + sway, HZ, W * .28, H * .05, 0, Math.PI, 0); ctx.fill();
+    const dX = W * .8 + sway, dY = HZ - H * .085;                // the Dish on its hill
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(dX, dY); ctx.lineTo(dX - 3, dY - 7); ctx.moveTo(dX, dY); ctx.lineTo(dX + 3, dY - 7); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(dX, dY - 9, 8, 3.4, -.35, 0, Math.PI * 2); ctx.fill();
+    const hX = W * .34 + sway, hT = H * .12;                    // Hoover Tower on the skyline
+    ctx.fillStyle = 'rgba(216,189,143,.85)'; ctx.fillRect(hX - 3, HZ - hT, 6, hT);
+    ctx.fillStyle = 'rgba(181,72,47,.95)'; ctx.beginPath(); ctx.ellipse(hX, HZ - hT, 3.6, 4, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#264530'; ctx.fillRect(0, HZ, W, H - HZ);
+
+    const quad = (a, wa, b, wb, c) => {
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.moveTo(a.x - wa, a.y); ctx.lineTo(b.x - wb, b.y); ctx.lineTo(b.x + wb, b.y); ctx.lineTo(a.x + wa, a.y); ctx.fill();
+    };
+    // Road, far → near.
+    for (let n = segs.length - 1; n >= 0; n--) {
+      const sg = segs[n]; if (sg.z2 <= 30) continue;
+      const a = P(sg.x1, sg.z1), b = P(sg.x2, sg.z2);
+      if (a.y - b.y < .05 && n > 20) continue;
+      const band = ((Math.floor((sg.i + K3.phase) / 3) % 2) + 2) % 2;
+      if (band) { ctx.fillStyle = '#2d5038'; ctx.fillRect(0, b.y, W, a.y - b.y + .5); }
+      const wa = K3_ROAD * a.s, wb = K3_ROAD * b.s;
+      quad(a, wa * 1.13, b, wb * 1.13, band ? '#eef2f7' : '#c8202f');
+      quad(a, wa, b, wb, band ? '#3b404c' : '#353a45');
+      if (band) quad(a, wa * .03, b, wb * .03, 'rgba(253,230,138,.85)');
+      if (sg.i === 0) quad(a, wa, b, wb, 'rgba(255,255,255,.75)');
+      if (sg.i === iMark && iMark !== iFin) quad(a, wa, b, wb, 'rgba(253,230,138,.8)');
+      if (sg.i === iFin) {
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 10; c++) {
+          const t1 = r / 2, t2 = (r + 1) / 2;
+          const y1 = a.y + (b.y - a.y) * t1, y2 = a.y + (b.y - a.y) * t2;
+          const x1 = a.x + (b.x - a.x) * t1, x2 = a.x + (b.x - a.x) * t2;
+          const w1 = wa + (wb - wa) * t1, w2 = wb + (wa - wb) * (1 - t2);
+          const u1 = -1 + c / 5, u2 = -1 + (c + 1) / 5;
+          ctx.fillStyle = (r + c) % 2 ? '#111' : '#f8fafc'; ctx.beginPath();
+          ctx.moveTo(x1 + w1 * u1, y1); ctx.lineTo(x2 + w2 * u1, y2); ctx.lineTo(x2 + w2 * u2, y2); ctx.lineTo(x1 + w1 * u2, y1); ctx.fill();
+        }
+      }
+    }
+    g = ctx.createLinearGradient(0, HZ, 0, HZ + H * .12);           // haze toward the horizon
+    g.addColorStop(0, 'rgba(138,90,99,.55)'); g.addColorStop(1, 'rgba(138,90,99,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, HZ, W, H * .12);
+
+    // Roadside, far → near: palms on the Palm Drive stretch, oaks after,
+    // the landmarks at their spots, the finish arch and last year's mark.
+    const imgs = k3Imgs();
+    const palm = (cx, gy, s) => {
+      const h = 1700 * s; if (h < 2.5) return;
+      ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = Math.max(1, 70 * s); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx, gy); ctx.quadraticCurveTo(cx + 60 * s, gy - h * .6, cx + 120 * s, gy - h); ctx.stroke();
+      ctx.strokeStyle = '#3f8f4f'; ctx.lineWidth = Math.max(1, 55 * s);
+      for (const ang of [-2.6, -2, -1.4, -.6, -.15, .5]) {
+        const tx = cx + 120 * s, ty = gy - h;
+        ctx.beginPath(); ctx.moveTo(tx, ty);
+        ctx.quadraticCurveTo(tx + Math.cos(ang) * 380 * s, ty + Math.sin(ang) * 380 * s - 120 * s, tx + Math.cos(ang) * 620 * s, ty + Math.sin(ang) * 380 * s + 260 * s);
+        ctx.stroke();
+      }
+    };
+    const oak = (cx, gy, s) => {
+      if (520 * s < .8) return;
+      ctx.fillStyle = '#5b4630'; ctx.fillRect(cx - 60 * s, gy - 520 * s, 120 * s, 520 * s);
+      ctx.fillStyle = '#2b5a37';
+      ctx.beginPath(); ctx.arc(cx - 300 * s, gy - 640 * s, 380 * s, 0, 7); ctx.arc(cx + 320 * s, gy - 660 * s, 400 * s, 0, 7); ctx.fill();
+      ctx.fillStyle = '#376b44'; ctx.beginPath(); ctx.arc(cx, gy - 900 * s, 500 * s, 0, 7); ctx.fill();
+    };
+    const nearLm = (i, side) => lmSeg.some((li, k) => k > 0 && (k % 2 ? 1 : -1) === side && Math.abs(li - i) < 10);
+    for (let n = segs.length - 1; n >= 0; n--) {
+      const sg = segs[n]; if (sg.z1 <= 120) continue;
+      const a = P(sg.x1, sg.z1), pct = sg.i * K3_SEG / K3_PCT;
+      if (pct >= -2 && pct < 14) {
+        if (sg.i % 3 === 0) { palm(a.x - K3_ROAD * 1.45 * a.s, a.y, a.s); palm(a.x + K3_ROAD * 1.45 * a.s, a.y, a.s); }
+      } else if (pct >= 14 && sg.i % 4 === 0) {
+        const side = (sg.i / 4) % 2 ? 1 : -1;
+        if (!nearLm(sg.i, side)) oak(a.x + side * K3_ROAD * (1.7 + ((sg.i * 7) % 5) * .18) * a.s, a.y, a.s);
+      }
+      LANDMARKS.forEach((l, k) => {
+        if (lmSeg[k] !== sg.i || !imgs[k].ok) return;
+        const side = k % 2 ? 1 : -1, ww = l.w * 90 * a.s, wh = l.h * 90 * a.s;
+        const cx = a.x + side * (K3_ROAD * 1.3 * a.s + ww / 2);
+        ctx.drawImage(imgs[k], cx - ww / 2, a.y - wh, ww, wh);
+      });
+      if (sg.i === iMark && iMark !== iFin && K3.mark) {
+        const fx = a.x + K3_ROAD * 1.2 * a.s, fh = 1300 * a.s;
+        ctx.fillStyle = '#e5e7eb'; ctx.fillRect(fx, a.y - fh, Math.max(1, 40 * a.s), fh);
+        const fs = 300 * a.s;
+        if (fs >= 6) {
+          ctx.font = `800 ${fs}px Inter,system-ui,sans-serif`;
+          const label = `${K3.mark.year} #1`, tw = ctx.measureText(label).width;
+          ctx.fillStyle = '#fde68a'; ctx.fillRect(fx, a.y - fh, tw + fs * .8, fs * 1.4);
+          ctx.fillStyle = '#0b0d14'; ctx.fillText(label, fx + fs * .4, a.y - fh + fs * 1.05);
+        }
+      }
+      if (sg.i === iFin) {
+        const px = K3_ROAD * 1.18 * a.s, top = a.y - 1750 * a.s, bh = 420 * a.s;
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fillRect(a.x - px - 45 * a.s, top, 90 * a.s, 1750 * a.s); ctx.fillRect(a.x + px - 45 * a.s, top, 90 * a.s, 1750 * a.s);
+        ctx.fillStyle = '#8c1515'; ctx.fillRect(a.x - px, top, px * 2, bh);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = Math.max(.6, 30 * a.s); ctx.strokeRect(a.x - px, top, px * 2, bh);
+        const fs = bh * .66;
+        if (fs >= 5) {
+          ctx.font = `400 ${fs}px "Archivo Black",system-ui,sans-serif`; ctx.textAlign = 'center';
+          ctx.fillStyle = '#fff'; ctx.fillText('FINISH', a.x, top + bh * .78); ctx.textAlign = 'start';
+        }
+      }
+    }
+  }
+
+  // Karts and name tags: placed on the road where their gift counts put them.
+  const rear = K3.pair[1];
+  K3.pair.forEach(l => {
+    const isJen = l.key === 'jen', el = K3.els[isJen ? 'jen' : 'rival'];
+    if (!el) return;
+    const raw = (l.gifts - rear.gifts) / K3.scale * 100, rel = Math.min(K3_MAXGAP, raw);
+    const zr = zk + rel * K3_PCT;
+    const sg = segs[Math.max(0, Math.min(segs.length - 1, Math.floor((zr + camZ) / K3_SEG) - base))];
+    const t = Math.max(0, Math.min(1, (zr - sg.z1) / K3_SEG));
+    const p = P(sg.x1 + (sg.x2 - sg.x1) * t + (isJen ? .42 : -.42) * K3_ROAD, zr);
+    const sc = K3_KART * p.s / 96;
+    el.kart.style.transform = `translate3d(${(p.x - 48).toFixed(1)}px,${(p.y - 72).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+    el.kart.style.zIndex = 300 - Math.round(rel * 5);
+    el.tag.style.transform = `translate3d(${p.x.toFixed(1)}px,${(p.y - 72 * sc * 1.26 - 4).toFixed(1)}px,0) translate(-50%,-100%)`;
+    el.tag.style.zIndex = 400 - Math.round(rel * 5);
+    el.tag.textContent = (isJen ? 'Jen' : String(l.name || '').split(/\s+/)[0]) + (raw > K3_MAXGAP ? ' ▲' : '');
+  });
+}
+
+// Drive in: each time the kart view comes up, the camera rolls the last
+// stretch of track to where the race stands now, so the campus goes by.
+function k3Go(drive) {
+  if (!K3.pair) return;
+  const to = k3Target();
+  if (!drive || REDUCED_MOTION.matches || document.getElementById('race').classList.contains('replaying')) {
+    K3.anim = null; K3.z = to; k3Draw(); return;
+  }
+  const a = K3.anim = { from: Math.max(-2, to - 22), to, t0: performance.now(), dur: 2800 };
+  K3.z = a.from; k3Draw();
+  const step = now => {
+    if (K3.anim !== a) return;
+    const t = Math.min(1, (now - a.t0) / a.dur), e = 1 - Math.pow(1 - t, 3);
+    K3.z = a.from + (a.to - a.from) * e; k3Draw();
+    if (t < 1) k3Raf(step); else K3.anim = null;
+  };
+  k3Raf(step);
+}
+// While the kart view shows, the stripes keep rolling (about 9 frames a second).
+function k3Idle(on) {
+  clearInterval(K3.idle); K3.idle = 0;
+  if (!on || REDUCED_MOTION.matches) return;
+  K3.idle = setInterval(() => {
+    if (document.hidden || K3.anim || _rv.cur !== 'kart') return;
+    K3.phase++; k3Draw();
+  }, 110);
+}
+window.addEventListener('resize', () => { if (_rv.ok) k3Draw(); });
 
 function renderKart(lanes, scale, opts = {}) {
   const view = document.getElementById('rv-kart');
@@ -1854,49 +2041,44 @@ function renderKart(lanes, scale, opts = {}) {
   const rival = others.reduce((a, b) => Math.abs(b.gifts - jen.gifts) < Math.abs(a.gifts - jen.gifts) ? b : a);
   const pair  = [jen, rival].sort((a, b) => b.gifts - a.gifts || (a.key === 'jen' ? -1 : 1));
   view.hidden = false;
-  renderScene();
   const firstTime = !_rv.ok;
   _rv.ok = true;
 
-  const road = document.getElementById('k-road');
+  const box = document.getElementById('k3d');
   const rivalColor = getComputedStyle(document.documentElement).getPropertyValue(rival.key === 'leader' ? '--ldr' : '--sec').trim() || '#f87171';
-  pair.forEach((l, i) => {
-    const slot = i + 1, isJen = l.key === 'jen';
-    const rank = laneRank(l.tag);
-    const cls  = 'k-' + l.key;
-    document.querySelectorAll(`.kart-grid [data-k="${slot}"]`).forEach(e => {
-      e.classList.remove('k-jen', 'k-leader', 'k-second'); e.classList.add(cls);
-    });
-    const nm = document.querySelector(`.kart-grid .k-name[data-k="${slot}"]`);
-    nm.querySelector('span').textContent = l.name;
-    nm.querySelector('small').innerHTML  = rank ? (opts.tied && rank === 1 ? 'T-' : '') + ordinal(rank) : '';
-    document.querySelector(`.kart-grid .k-count[data-k="${slot}"]`).textContent = l.gifts;
-
-    const id = isJen ? 'kart-jen' : 'kart-rival';
-    let k = document.getElementById(id);
+  [jen, rival].forEach(l => {
+    const isJen = l.key === 'jen', slot = isJen ? 'jen' : 'rival';
+    const rank = laneRank(l.tag), cls = 'k-' + l.key;
     const sig = isJen ? 'jen' : (l.key + '|' + l.name);
-    if (!k || k.dataset.sig !== sig) {
-      if (k) k.remove();
-      k = document.createElement('div');
-      k.id = id; k.dataset.sig = sig; k.style.left = 'var(--kw)';
+    let el = K3.els[slot];
+    if (!el || el.sig !== sig) {
+      if (el) { el.kart.remove(); el.tag.remove(); }
       const color = isJen ? '#60a5fa' : rivalColor;
-      k.innerHTML = kartBody(color, rank || '?')
+      const kart = document.createElement('div');
+      kart.className = 'kart3'; kart.id = 'kart-' + slot;
+      kart.innerHTML = kartRear(color, rank || '?', slot)
         + (isJen ? `<div class="kart-head jen">${jenHeadHtml()}</div>`
-                 : `<div class="kart-head"><svg viewBox="0 0 24 24" aria-hidden="true">${rivalHelmet(campaignOf(l.name), color)}</svg></div>`)
-        ;
-      road.appendChild(k);
-      void k.offsetWidth;                               // drive in from the start line
+                 : `<div class="kart-head"><svg viewBox="0 0 24 24" aria-hidden="true">${rivalHelmet(campaignOf(l.name), color)}</svg></div>`);
+      const tag = document.createElement('div');
+      tag.className = 'k3-tag';
+      box.append(kart, tag);
+      el = K3.els[slot] = { sig, kart, tag };
     }
-    k.className = `kart ${cls} lane${slot}` + (i === 0 && pair[0].gifts !== pair[1].gifts ? ' lead' : '');
-    k.style.setProperty('--c', isJen ? 'var(--jen)' : (l.key === 'leader' ? 'var(--ldr)' : 'var(--sec)'));
-    const t = k.querySelector('svg text'); if (t) t.textContent = rank || '?';
-    const pct = Math.min(100, l.gifts / scale * 100);
-    k.style.left = `max(var(--kw), ${pct.toFixed(2)}%)`;
+    el.kart.className = 'kart3 ' + cls; el.tag.className = 'k3-tag ' + cls;
+    const t = el.kart.querySelector('svg text'); if (t) t.textContent = rank || '?';
   });
 
-  const markEl = document.getElementById('k-mark');
-  markEl.hidden = !opts.mark;
-  if (opts.mark) markEl.style.left = Math.min(100, opts.mark.gifts / scale * 100).toFixed(2) + '%';
+  // Standings board, top left: position, name, gifts.
+  document.getElementById('k3-board').innerHTML = pair.map(l => {
+    const rank = laneRank(l.tag);
+    return `<div class="k3-row k-${l.key}"><span class="p">${rank ? (opts.tied && rank === 1 ? 'T-' : '') + ordinal(rank) : ''}</span>`
+      + `<span class="n">${esc(l.name)}</span><span class="g">${l.gifts}</span></div>`;
+  }).join('');
+
+  K3.pair = pair; K3.scale = scale; K3.mark = opts.mark || null;
+  const target = k3Target();
+  if (K3.anim) K3.anim.to = target;
+  else { K3.z = target; if (_rv.cur === 'kart') k3Draw(); }
 
   const gap = Math.abs(jen.gifts - rival.gifts);
   const camp = campaignOf(rival.name);
@@ -1910,7 +2092,6 @@ function renderKart(lanes, scale, opts = {}) {
      : `🏁 Jen trails ${esc(first)} by <b>${gap}</b> gift${gap === 1 ? '' : 's'}`)
     + (camp ? ` <span class="k-camp">· ${esc(first)} rides for ${esc(camp)}</span>` : '')
     + `<br><span class="k-camp">📍 Jen is ${jen.gifts >= scale * .985 ? 'crossing the finish line' : 'passing ' + esc(lmJen.name)}</span>`;
-  document.querySelectorAll('#k-scene .k-lm').forEach(e => e.classList.toggle('here', +e.dataset.i === LANDMARKS.indexOf(lmJen)));
 
   if (firstTime) { syncRvSwitch(); scheduleRv(); }
 }
@@ -1931,6 +2112,7 @@ function setRaceView(v) {
   _rv.cur = v;
   document.getElementById('rv-bars').classList.toggle('off', v !== 'bars');
   document.getElementById('rv-kart').classList.toggle('off', v !== 'kart');
+  if (v === 'kart') { k3Go(true); k3Idle(true); } else k3Idle(false);
   syncRvSwitch();
 }
 function scheduleRv(delay = RV_MS) {
