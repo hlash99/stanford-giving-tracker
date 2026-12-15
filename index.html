@@ -637,6 +637,81 @@ footer{border-top-color:var(--hair)}
   table{min-width:0}
   td,th{padding:9px 6px}
 }
+
+/* ── Kart view: the race card alternates between the bars and a kart race of
+   Jen against whoever is nearest to her. Both views share one grid cell, so
+   the card never changes height when it flips. ── */
+.race-stage{display:grid}
+.race-stage>.rv{grid-area:1/1;align-self:center;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1),filter .8s ease}
+.race-stage>.rv.off{opacity:0;transform:translateY(8px) scale(.985);filter:blur(4px);pointer-events:none}
+.race-stage>.rv[hidden]{display:none}
+.rv-switch{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--hair)}
+.rv-switch[hidden]{display:none}
+.rv-switch button{position:relative;overflow:hidden;border:0;background:none;color:var(--mute);cursor:pointer;
+  font:700 .68rem/1 'Inter',system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:7px 11px;border-radius:999px}
+.rv-switch button.on{color:#0b0d14;background:linear-gradient(90deg,#fde68a,#fbbf24)}
+.rv-switch button.on::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:rgba(11,13,20,.55);
+  animation:rvTick var(--rv-ms,8s) linear forwards}
+.rv-switch.paused button.on::after{display:none}
+@keyframes rvTick{to{width:100%}}
+
+.kart-grid{display:grid;grid-template-columns:138px 1fr 62px;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+.kart-grid .k-name{font-size:.86rem;font-weight:600;color:#e8eaf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kart-grid .k-name small{display:block;font:italic 400 1.05rem/1 var(--display);letter-spacing:.5px;color:var(--c);
+  text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px color-mix(in srgb,var(--c) 60%,transparent);margin-top:3px}
+.kart-grid .k-name small sup{font-size:.6em;vertical-align:.45em}
+.kart-grid .k-count{font-family:var(--display);font-size:1.3rem;color:var(--c);text-align:right;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.k-jen{--c:var(--jen)}.k-leader{--c:var(--ldr)}.k-second{--c:var(--sec)}
+.k-row1{grid-row:1}.k-row2{grid-row:2}
+.k-road{grid-column:2;grid-row:1/3;position:relative;height:124px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 70%,rgba(0,0,0,.3)),#272b36;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 10px 30px -14px rgba(0,0,0,.8)}
+.k-road::before,.k-road::after{content:"";position:absolute;left:0;right:0;height:6px;z-index:1;
+  background:repeating-linear-gradient(90deg,#e23b4a 0 14px,#f8fafc 14px 28px);animation:kCurb 1.1s linear infinite}
+.k-road::before{top:0}.k-road::after{bottom:0}
+.k-dash{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;opacity:.55;
+  background:repeating-linear-gradient(90deg,#fde68a 0 16px,transparent 16px 34px);animation:kDash .9s linear infinite}
+.k-flag{position:absolute;right:0;top:6px;bottom:6px;width:12px;z-index:1;opacity:.9;
+  background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/12px 12px}
+.k-start{position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.35)}
+.k-mark{position:absolute;top:2px;bottom:2px;z-index:1;border-left:2px dashed rgba(253,230,138,.8)}
+.k-mark[hidden]{display:none}
+@keyframes kDash{to{background-position:-34px 0}}
+@keyframes kCurb{to{background-position:-28px 0}}
+.kart{position:absolute;width:68px;height:54px;z-index:3;transition:left 1.4s cubic-bezier(.2,.8,.2,1)}
+.kart.lane1{top:6px}.kart.lane2{top:64px}
+.kart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:kBob .5s ease-in-out infinite alternate}
+.kart .wheel{animation:kSpin .45s linear infinite;transform-box:fill-box;transform-origin:center}
+.kart-head{position:absolute;left:26.5%;top:0;width:35%;height:44%;border-radius:50%;overflow:hidden;
+  animation:kBob .5s ease-in-out infinite alternate;box-shadow:0 0 0 2px #0b0d14,0 0 0 3.5px var(--c),0 0 12px color-mix(in srgb,var(--c) 70%,transparent)}
+.kart-head img{width:100%;height:100%;object-fit:cover;display:block}
+.kart-head svg{position:static;width:100%;height:100%;animation:none}
+.kart-head .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#93c5fd,#1d4ed8);
+  color:#fff;font:800 .62rem/1 'Inter',system-ui,sans-serif;letter-spacing:.3px}
+.kart .k-tag{position:absolute;right:-4px;top:-2px;z-index:4;font:italic 400 .62rem/1 var(--display);color:#0b0d14;
+  background:var(--c);border-radius:5px;padding:3px 5px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.kart.lead::before{content:"";position:absolute;left:-26px;top:22px;width:24px;height:3px;border-radius:2px;opacity:.7;
+  background:linear-gradient(90deg,transparent,var(--c));box-shadow:0 7px 0 -1px color-mix(in srgb,var(--c) 60%,transparent)}
+@keyframes kBob{to{transform:translateY(-1.5px)}}
+@keyframes kSpin{to{transform:rotate(360deg)}}
+.k-hud{grid-column:1/-1;grid-row:3;margin-top:9px;font-size:.78rem;color:#cbd5e1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.k-hud b{color:#fde68a}
+.k-hud .k-camp{color:var(--mute)}
+.race.replaying .kart{transition:left .18s linear}
+@media(max-width:600px){
+  .race-head .rv-switch{order:2}
+  .kart-grid{grid-template-columns:86px 1fr 46px;column-gap:8px}
+  .kart-grid .k-name{font-size:.76rem}
+  .kart-grid .k-name small{font-size:.92rem}
+  .kart-grid .k-count{font-size:1.05rem}
+  .k-road{height:104px}
+  .kart{width:56px;height:44.5px}.kart.lane2{top:54px}
+  .kart-head .ph{font-size:.5rem}
+}
+@media (prefers-reduced-motion: reduce){
+  .race-stage>.rv{transition:none}
+}
 </style>
 </head>
 <body>
@@ -746,9 +821,26 @@ footer{border-top-color:var(--hair)}
     <div class="race-head">
       <h2>The race</h2>
       <div class="race-clock" id="race-clock"></div>
+      <div class="rv-switch" id="rv-switch" role="tablist" aria-label="Race view" hidden>
+        <button type="button" data-v="bars" class="on" role="tab">Bars</button><button type="button" data-v="kart" role="tab">Kart</button>
+      </div>
       <button class="race-btn" id="race-replay" type="button" hidden>▶ Replay the race</button>
     </div>
-    <div class="race-lanes" id="race-lanes"></div>
+    <div class="race-stage" id="race-stage">
+      <div class="rv rv-bars" id="rv-bars"><div class="race-lanes" id="race-lanes"></div></div>
+      <div class="rv rv-kart off" id="rv-kart" hidden aria-label="Kart race view">
+        <div class="kart-grid">
+          <div class="k-name k-row1" data-k="1"><span></span><small></small></div>
+          <div class="k-road" id="k-road">
+            <div class="k-start"></div><div class="k-dash"></div><div class="k-mark" id="k-mark" hidden></div><div class="k-flag"></div>
+          </div>
+          <div class="k-count k-row1" data-k="1"></div>
+          <div class="k-name k-row2" data-k="2"><span></span><small></small></div>
+          <div class="k-count k-row2" data-k="2"></div>
+          <div class="k-hud" id="k-hud"></div>
+        </div>
+      </div>
+    </div>
     <div class="closeup" id="closeup" hidden>
       <div class="cu-head" id="cu-head"></div>
       <div class="cu-axis" id="cu-axis"></div>
@@ -1617,6 +1709,7 @@ function renderRace(pt, arch, opts = {}) {
     row.querySelector('.lane-count').textContent      = l.gifts;
   });
   renderCloseUp(lanes);
+  renderKart(lanes, scale, { tied, mark });
   wrap.classList.toggle('has-mark', !!mark);
   if (mark) wrap.style.setProperty('--mark', Math.min(100, mark.gifts / scale * 100).toFixed(2) + '%');
   document.getElementById('race-note').textContent = mark
@@ -1631,6 +1724,171 @@ function renderRace(pt, arch, opts = {}) {
     : gap > 0  ? `Jen is <b>${gap}</b> behind ${esc(pt.leader_name)}`
                : 'Level at the top';
 }
+
+// ── Kart view ─────────────────────────────────────────────────────────
+// Every few seconds the race card swaps the bars for a kart race between Jen
+// and whoever is nearest to her (fewest gifts away, ahead or behind). The
+// karts sit on the same scale as the bars, so the gap is honest. Jen drives
+// with her own photo as the head (jen-head.png, beside this page; until it
+// exists a "JV" badge stands in). The rival's helmet is picked from their
+// campaign on the leaderboard, so any future rival gets a fitting one.
+const JEN_HEAD_SRC = 'jen-head.png';
+const RV_MS = 8000;
+let _raceLb = [];
+const _rv = { cur: 'bars', timer: 0, ok: false, headOk: null };
+(() => { const im = new Image(); im.onload = () => { _rv.headOk = true; refreshJenHeads(); };
+         im.onerror = () => { _rv.headOk = false; }; im.src = JEN_HEAD_SRC; })();
+
+function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + '<sup>' + (s[(v - 20) % 10] || s[v] || s[0]) + '</sup>';
+}
+function laneRank(tag) { const m = String(tag || '').match(/(\d+)/); return m ? +m[1] : null; }
+function campaignOf(name) {
+  const n = String(name || '').toLowerCase().trim();
+  const row = (_raceLb || []).find(r => String(r.name || '').toLowerCase().trim() === n);
+  return row && row.campaign ? String(row.campaign) : '';
+}
+// A helmet that suits the rival's campaign. No faces: every rival wears one.
+function rivalHelmet(campaign, color) {
+  const c = campaign.toLowerCase();
+  const visor = '<path d="M10 9.5H22.4Q23.3 13 21.6 16.2H12Q9.2 16.2 10 9.5Z" fill="#0f172a"/><path d="M12.5 11h7.5" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-linecap="round"/>';
+  const dome = f => `<circle cx="12" cy="12.5" r="10.8" fill="${f}" stroke="#0b0d14" stroke-width="1.2"/>`;
+  if (/athlet|sport|football|team/.test(c))       // football helmet with a face mask
+    return dome(color) + '<path d="M12 1.8V9" stroke="#fff" stroke-width="2.2" opacity=".85"/>' + visor
+      + '<path d="M15.5 12.4H23.6M15.5 15.6H23M19.3 9.6V19.4" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="7" cy="14" r="1.5" fill="#0b0d14" opacity=".6"/>';
+  if (/medic|health|hospital|nurs|pediatr/.test(c))  // white helmet with a red cross
+    return dome('#f1f5f9') + visor + '<path d="M6.2 11.5h3.6M8 9.7v3.6" stroke="#e23b4a" stroke-width="1.8" stroke-linecap="round"/>';
+  if (/engineer|science|earth|sustain/.test(c))     // hard hat
+    return dome('#0f172a') + '<path d="M2 11.5Q2.5 2.2 12 2.2T22 11.5Z" fill="#facc15" stroke="#0b0d14" stroke-width="1.1"/><path d="M.8 11.8H23.4" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/><path d="M12 2.4V8" stroke="#ca8a04" stroke-width="1.6"/>'
+      + '<path d="M10.5 14h11" stroke="rgba(255,255,255,.35)" stroke-width="1.2" stroke-linecap="round"/>';
+  if (/business|gsb|econom/.test(c))                 // helmet with a pinstripe and tie-knot badge
+    return dome('#1e293b') + visor + '<path d="M3.6 7.5Q12 0 20.4 7.5" stroke="' + color + '" stroke-width="2" fill="none"/><path d="M6.5 16l1.6-2 1.6 2-1.6 3z" fill="' + color + '"/>';
+  if (/music|art|human|librar|educat/.test(c))       // helmet with a music note
+    return dome(color) + visor + '<path d="M6.5 17.5V11l3-1" stroke="#fff" stroke-width="1.3" fill="none"/><circle cx="5.8" cy="17.6" r="1.4" fill="#fff"/>';
+  return dome(color) + '<path d="M3.4 8Q12 .6 20.6 8" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>' + visor;   // racing helmet
+}
+function kartBody(color, n) {
+  return `<svg viewBox="0 0 68 54" aria-hidden="true">
+    <ellipse cx="34" cy="51.5" rx="30" ry="2.6" fill="rgba(0,0,0,.45)"/>
+    <path d="M4 26h9v3H7.5v6H5z" fill="#0b0d14"/>
+    <path d="M22 34V24Q22 18 29 18Q37 18 38 25L38 34Z" fill="${color}" stroke="#0b0d14" stroke-width="1.2"/>
+    <path d="M30 23L41 26" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M30 23L41 26" stroke="#0b0d14" stroke-width="1" stroke-linecap="round" opacity=".35"/>
+    <ellipse cx="43" cy="25.5" rx="1.6" ry="4" fill="#1f2937" stroke="#0b0d14" stroke-width=".8"/>
+    <path d="M5 40Q5 33 12 33H40L45 29H51Q58 29 62 36L65 39Q66.5 42.5 62.5 43.5H9Q5 43.5 5 40Z" fill="${color}" stroke="#0b0d14" stroke-width="1.3"/>
+    <path d="M10 37H40" stroke="rgba(255,255,255,.45)" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="53" cy="37" r="4.3" fill="#f8fafc" stroke="#0b0d14" stroke-width=".9"/>
+    <text x="53" y="39.3" text-anchor="middle" font-family="Archivo Black,system-ui" font-size="6" fill="#0b0d14">${n}</text>
+    <g class="wheel"><circle cx="15" cy="45" r="7.2" fill="#111827" stroke="#0b0d14" stroke-width="1"/><circle cx="15" cy="45" r="3" fill="#9ca3af"/><path d="M15 39v12M9 45h12" stroke="#4b5563" stroke-width="1.2"/></g>
+    <g class="wheel"><circle cx="54" cy="46" r="6.2" fill="#111827" stroke="#0b0d14" stroke-width="1"/><circle cx="54" cy="46" r="2.6" fill="#9ca3af"/><path d="M54 40.8v10.4M48.8 46h10.4" stroke="#4b5563" stroke-width="1.2"/></g>
+  </svg>`;
+}
+function jenHeadHtml() {
+  return _rv.headOk ? `<img src="${JEN_HEAD_SRC}" alt="Jen">` : '<div class="ph">JV</div>';
+}
+function refreshJenHeads() {
+  document.querySelectorAll('.kart-head.jen').forEach(h => { h.innerHTML = jenHeadHtml(); });
+}
+
+function renderKart(lanes, scale, opts = {}) {
+  const view = document.getElementById('rv-kart');
+  const jen  = lanes.find(l => l.key === 'jen');
+  const others = lanes.filter(l => l.key !== 'jen');
+  if (!jen || !others.length) { _rv.ok = false; view.hidden = true; setRaceView('bars'); syncRvSwitch(); return; }
+  // Nearest rival; on an equal gap the one ahead (lanes are sorted high → low).
+  const rival = others.reduce((a, b) => Math.abs(b.gifts - jen.gifts) < Math.abs(a.gifts - jen.gifts) ? b : a);
+  const pair  = [jen, rival].sort((a, b) => b.gifts - a.gifts || (a.key === 'jen' ? -1 : 1));
+  view.hidden = false;
+  const firstTime = !_rv.ok;
+  _rv.ok = true;
+
+  const road = document.getElementById('k-road');
+  const rivalColor = getComputedStyle(document.documentElement).getPropertyValue(rival.key === 'leader' ? '--ldr' : '--sec').trim() || '#f87171';
+  pair.forEach((l, i) => {
+    const slot = i + 1, isJen = l.key === 'jen';
+    const rank = laneRank(l.tag);
+    const cls  = 'k-' + l.key;
+    document.querySelectorAll(`.kart-grid [data-k="${slot}"]`).forEach(e => {
+      e.classList.remove('k-jen', 'k-leader', 'k-second'); e.classList.add(cls);
+    });
+    const nm = document.querySelector(`.kart-grid .k-name[data-k="${slot}"]`);
+    nm.querySelector('span').textContent = l.name;
+    nm.querySelector('small').innerHTML  = rank ? (opts.tied && rank === 1 ? 'T-' : '') + ordinal(rank) : '';
+    document.querySelector(`.kart-grid .k-count[data-k="${slot}"]`).textContent = l.gifts;
+
+    const id = isJen ? 'kart-jen' : 'kart-rival';
+    let k = document.getElementById(id);
+    const sig = isJen ? 'jen' : (l.key + '|' + l.name);
+    if (!k || k.dataset.sig !== sig) {
+      if (k) k.remove();
+      k = document.createElement('div');
+      k.id = id; k.dataset.sig = sig; k.style.left = '0px';
+      const color = isJen ? '#60a5fa' : rivalColor;
+      k.innerHTML = kartBody(color, rank || '?')
+        + (isJen ? `<div class="kart-head jen">${jenHeadHtml()}</div>`
+                 : `<div class="kart-head"><svg viewBox="0 0 24 24" aria-hidden="true">${rivalHelmet(campaignOf(l.name), color)}</svg></div>`)
+        + '<span class="k-tag"></span>';
+      road.appendChild(k);
+      void k.offsetWidth;                               // drive in from the start line
+    }
+    k.className = `kart ${cls} lane${slot}` + (i === 0 && pair[0].gifts !== pair[1].gifts ? ' lead' : '');
+    k.style.setProperty('--c', isJen ? 'var(--jen)' : (l.key === 'leader' ? 'var(--ldr)' : 'var(--sec)'));
+    k.querySelector('.k-tag').textContent = l.gifts;
+    const t = k.querySelector('svg text'); if (t) t.textContent = rank || '?';
+    const pct = Math.min(100, l.gifts / scale * 100);
+    k.style.left = `max(0px, calc(${pct.toFixed(2)}% - ${k.offsetWidth || 68}px))`;
+  });
+
+  const markEl = document.getElementById('k-mark');
+  markEl.hidden = !opts.mark;
+  if (opts.mark) markEl.style.left = Math.min(100, opts.mark.gifts / scale * 100).toFixed(2) + '%';
+
+  const gap = Math.abs(jen.gifts - rival.gifts);
+  const camp = campaignOf(rival.name);
+  const first = String(rival.name || '').split(/\s+/)[0] || 'the rival';
+  document.getElementById('k-hud').innerHTML =
+    (opts.tied && laneRank(jen.tag) === 1 && laneRank(rival.tag) === 1
+       ? `🏁 Photo finish: declared a tie with ${esc(first)}, <b>${gap}</b> gift${gap === 1 ? '' : 's'} apart`
+     : gap === 0 ? `🏁 Wheel to wheel with ${esc(first)}`
+     : jen.gifts > rival.gifts ? `🏁 Jen leads ${esc(first)} by <b>${gap}</b> gift${gap === 1 ? '' : 's'}`
+     : `🏁 Jen trails ${esc(first)} by <b>${gap}</b> gift${gap === 1 ? '' : 's'}`)
+    + (camp ? ` <span class="k-camp">· ${esc(first)} rides for ${esc(camp)}</span>` : '');
+
+  if (firstTime) { syncRvSwitch(); scheduleRv(); }
+}
+
+function syncRvSwitch() {
+  const sw = document.getElementById('rv-switch');
+  sw.hidden = !_rv.ok;
+  sw.style.setProperty('--rv-ms', RV_MS + 'ms');
+  sw.classList.toggle('paused', REDUCED_MOTION.matches);
+  sw.querySelectorAll('button').forEach(b => {
+    const on = b.dataset.v === _rv.cur;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+    if (on) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
+  });
+}
+function setRaceView(v) {
+  if (v === 'kart' && !_rv.ok) v = 'bars';
+  _rv.cur = v;
+  document.getElementById('rv-bars').classList.toggle('off', v !== 'bars');
+  document.getElementById('rv-kart').classList.toggle('off', v !== 'kart');
+  syncRvSwitch();
+}
+function scheduleRv(delay = RV_MS) {
+  clearTimeout(_rv.timer);
+  if (!_rv.ok || REDUCED_MOTION.matches) return;
+  _rv.timer = setTimeout(() => {
+    if (!document.hidden) setRaceView(_rv.cur === 'bars' ? 'kart' : 'bars');
+    scheduleRv();
+  }, delay);
+}
+document.getElementById('rv-switch').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  setRaceView(b.dataset.v); scheduleRv();
+});
 
 // ── Replay: re-run a finished year's race in ~25 seconds ─────────────
 // Half the playback clock follows real time and half follows activity, so the
@@ -1970,6 +2228,7 @@ function updateUI(data) {
   const mark      = prior ? { year: priorYear, gifts: Math.max(prior.leaderGifts || 0, prior.finalGifts || 0) } : null;
   const ghost     = prior ? ghostSeries(data.history, priorYear, viewYear, prior) : null;
   _raceView = { h, arch };
+  _raceLb = lb || [];
   renderRace(latest, arch, { mark });
   const replayBtn = document.getElementById('race-replay');
   replayBtn.hidden  = !(arch && h.length >= 10);
