@@ -1942,7 +1942,8 @@ function k3Draw() {
       ctx.beginPath(); ctx.arc(cx - 300 * s, gy - 640 * s, 380 * s, 0, 7); ctx.arc(cx + 320 * s, gy - 660 * s, 400 * s, 0, 7); ctx.fill();
       ctx.fillStyle = '#376b44'; ctx.beginPath(); ctx.arc(cx, gy - 900 * s, 500 * s, 0, 7); ctx.fill();
     };
-    const nearLm = (i, side) => lmSeg.some((li, k) => k > 0 && (k % 2 ? 1 : -1) === side && Math.abs(li - i) < 10);
+    // keep the line of sight to a landmark clear: no oaks on its side for a stretch before it
+    const nearLm = (i, side) => lmSeg.some((li, k) => k > 0 && (k % 2 ? 1 : -1) === side && li - i > -6 && li - i < 40);
     for (let n = segs.length - 1; n >= 0; n--) {
       const sg = segs[n]; if (sg.z1 <= 120) continue;
       const a = P(sg.x1, sg.z1), pct = sg.i * K3_SEG / K3_PCT;
@@ -1954,7 +1955,7 @@ function k3Draw() {
       }
       LANDMARKS.forEach((l, k) => {
         if (lmSeg[k] !== sg.i || !imgs[k].ok) return;
-        const side = k % 2 ? 1 : -1, ww = l.w * 90 * a.s, wh = l.h * 90 * a.s;
+        const side = k % 2 ? 1 : -1, ww = l.w * 120 * a.s, wh = l.h * 120 * a.s;
         const cx = a.x + side * (K3_ROAD * 1.3 * a.s + ww / 2);
         ctx.drawImage(imgs[k], cx - ww / 2, a.y - wh, ww, wh);
       });
@@ -2011,7 +2012,7 @@ function k3Go(drive) {
   if (!drive || REDUCED_MOTION.matches || document.getElementById('race').classList.contains('replaying')) {
     K3.anim = null; K3.z = to; k3Draw(); return;
   }
-  const a = K3.anim = { from: Math.max(-2, to - 22), to, t0: performance.now(), dur: 2800 };
+  const a = K3.anim = { from: Math.max(-2, to - 34), to, t0: performance.now(), dur: 3400 };
   K3.z = a.from; k3Draw();
   const step = now => {
     if (K3.anim !== a) return;
