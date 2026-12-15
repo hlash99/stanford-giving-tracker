@@ -650,7 +650,8 @@ footer{border-top-color:var(--hair)}
 .rv-switch button{position:relative;overflow:hidden;border:0;background:none;color:var(--mute);cursor:pointer;
   font:700 .68rem/1 'Inter',system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:7px 11px;border-radius:999px}
 .rv-switch button.on{color:#0b0d14;background:linear-gradient(90deg,#fde68a,#fbbf24)}
-.rv-switch button.on::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:rgba(11,13,20,.55);
+.rv-switch button.cur{color:var(--ink,#e5e7eb);box-shadow:inset 0 0 0 1px rgba(251,191,36,.55)}
+.rv-switch button[data-v="auto"].on::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:rgba(11,13,20,.55);
   animation:rvTick var(--rv-ms,8s) linear forwards}
 .rv-switch.paused button.on::after{display:none}
 @keyframes rvTick{to{width:100%}}
@@ -803,7 +804,7 @@ footer{border-top-color:var(--hair)}
       <h2>The race</h2>
       <div class="race-clock" id="race-clock"></div>
       <div class="rv-switch" id="rv-switch" role="tablist" aria-label="Race view" hidden>
-        <button type="button" data-v="bars" class="on" role="tab">Bars</button><button type="button" data-v="kart" role="tab">Kart</button>
+        <button type="button" data-v="auto" role="tab" title="Switch between bars and kart">Auto</button><button type="button" data-v="bars" class="on" role="tab">Bars</button><button type="button" data-v="kart" role="tab">Kart</button>
       </div>
       <button class="race-btn" id="race-replay" type="button" hidden>▶ Replay the race</button>
     </div>
@@ -1710,7 +1711,9 @@ function renderRace(pt, arch, opts = {}) {
 const JEN_HEAD_SRC = 'jen-head.png';
 const RV_MS = 8000;
 let _raceLb = [];
-const _rv = { cur: 'bars', timer: 0, ok: false, headOk: null };
+// mode: 'auto' switches between the views; 'bars' or 'kart' holds that view.
+// Until he picks one, it's Auto while a race is live and Bars once it's over.
+const _rv = { cur: 'bars', mode: 'bars', picked: false, timer: 0, ok: false, headOk: null };
 (() => { const im = new Image(); im.onload = () => { _rv.headOk = true; refreshJenHeads(); };
          im.onerror = () => { _rv.headOk = false; }; im.src = JEN_HEAD_SRC; })();
 
@@ -2149,8 +2152,7 @@ function renderKart(lanes, scale, opts = {}) {
   const view = document.getElementById('rv-kart');
   const jen  = lanes.find(l => l.key === 'jen');
   const others = lanes.filter(l => l.key !== 'jen');
-  // Only while a race is live: once it's over the card stays on the bars.
-  if (!jen || !others.length || !_raceLive) {
+  if (!jen || !others.length) {
     _rv.ok = false; clearTimeout(_rv.timer); k3Idle(false); K3.anim = null;
     view.hidden = true; setRaceView('bars'); syncRvSwitch(); return;
   }
@@ -2203,7 +2205,11 @@ function renderKart(lanes, scale, opts = {}) {
     + (camp ? ` <span class="k-camp">· ${esc(first)} rides for ${esc(camp)}</span>` : '')
     + `<br><span class="k-camp">📍 Jen is ${jen.gifts >= scale * .985 ? 'crossing the finish line' : 'passing ' + esc(lmJen.name)}</span>`;
 
-  if (firstTime) { syncRvSwitch(); scheduleRv(); }
+  if (!_rv.picked) {
+    const m = _raceLive ? 'auto' : 'bars';
+    if (firstTime || m !== _rv.mode) { _rv.mode = m; if (m === 'bars') setRaceView('bars'); scheduleRv(); }
+  }
+  if (firstTime) syncRvSwitch();
 }
 
 function syncRvSwitch() {
@@ -2212,8 +2218,10 @@ function syncRvSwitch() {
   sw.style.setProperty('--rv-ms', RV_MS + 'ms');
   sw.classList.toggle('paused', REDUCED_MOTION.matches);
   sw.querySelectorAll('button').forEach(b => {
-    const on = b.dataset.v === _rv.cur;
+    const on = b.dataset.v === _rv.mode;
     b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+    // In Auto, the view on screen gets a thin outline so it's clear which one is showing.
+    b.classList.toggle('cur', _rv.mode === 'auto' && b.dataset.v === _rv.cur);
     if (on) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
   });
 }
@@ -2227,7 +2235,7 @@ function setRaceView(v) {
 }
 function scheduleRv(delay = RV_MS) {
   clearTimeout(_rv.timer);
-  if (!_rv.ok || REDUCED_MOTION.matches) return;
+  if (!_rv.ok || _rv.mode !== 'auto' || REDUCED_MOTION.matches) return;
   _rv.timer = setTimeout(() => {
     if (!document.hidden) setRaceView(_rv.cur === 'bars' ? 'kart' : 'bars');
     scheduleRv();
@@ -2235,7 +2243,9 @@ function scheduleRv(delay = RV_MS) {
 }
 document.getElementById('rv-switch').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
-  setRaceView(b.dataset.v); scheduleRv();
+  _rv.picked = true; _rv.mode = b.dataset.v;
+  if (_rv.mode === 'auto') syncRvSwitch(); else setRaceView(_rv.mode);   // Auto picks up from the view on screen
+  scheduleRv();
 });
 
 // ── Replay: re-run a finished year's race in ~25 seconds ─────────────
