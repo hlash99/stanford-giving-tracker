@@ -1854,10 +1854,11 @@ const K3 = { tied: false, bd: null, bdKey: '', bdOk: false, noise: null, z: 0, a
 const K3_SEG = 200, K3_PCT = 1000, K3_DRAW = 150, K3_CAMH = 1000, K3_CAMD = .84, K3_ROAD = 1100, K3_KART = 860, K3_MAXGAP = 24;
 const k3Raf = window.requestAnimationFrame ? f => window.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function k3Curve(i) { const t = i * K3_SEG / K3_PCT; return 2 * Math.sin(t / 6.5) * Math.sin(t / 15 + .8); }
-// A roadside billboard of the program's doctors, just before the finish, where
-// the drive-in slows down and passes it. Photos from Stanford Medicine's MCTLP
-// leadership page. Painted once onto its own canvas, then just scaled each frame.
-const BILLBOARD = { at: 96, side: -1, w: 2900, h: 1380, post: 820,
+// A roadside billboard of the program's doctors. It stands just behind where the
+// karts come to rest, so on every drive-in they slow down and roll past it, live
+// race or finished. Photos from Stanford Medicine's MCTLP leadership page.
+// Painted once onto its own canvas, then just scaled each frame.
+const BILLBOARD = { back: 1, w: 2900, h: 1380, post: 820,
   docs: [{ src: 'dr-kim.jpg', name: 'Dr. Youn Kim' }, { src: 'dr-khodadoust.jpg', name: 'Dr. Michael Khodadoust' }] };
 function k3Billboard() {
   const B = BILLBOARD;
@@ -2087,9 +2088,13 @@ function k3Draw() {
       });
     };
     // keep the line of sight to a landmark clear: no oaks on its side for a stretch before it
-    const bbSeg = Math.round(BILLBOARD.at * K3_PCT / K3_SEG), bbCv = k3Billboard();
+    const bbAt = Math.max(3, k3Target() - BILLBOARD.back), bbCv = k3Billboard();
+    const bbSeg = Math.round(bbAt * K3_PCT / K3_SEG);
+    // the side of the road away from any landmark close by
+    const bbSide = LANDMARKS.some((l, k) => k > 0 && k % 2 === 0 && Math.abs(l.at - bbAt) < 6) ? 1 : -1;
+    BILLBOARD.side = bbSide;
     const nearLm = (i, side) => lmSeg.some((li, k) => k > 0 && (k % 2 ? 1 : -1) === side && li - i > -6 && li - i < 40)
-      || (side === BILLBOARD.side && bbSeg - i > -6 && bbSeg - i < 40);
+      || (side === bbSide && bbSeg - i > -6 && bbSeg - i < 40);
     for (let n = segs.length - 1; n >= 0; n--) {
       const sg = segs[n]; if (sg.z1 <= 120) continue;
       const a = P(sg.x1, sg.z1), pct = sg.i * K3_SEG / K3_PCT;
@@ -2109,7 +2114,7 @@ function k3Draw() {
       });
       if (sg.i === bbSeg && bbCv) {
         const B = BILLBOARD, ww = B.w * a.s, wh = ww * bbCv.height / bbCv.width, ph = B.post * a.s;
-        const cx = a.x + B.side * (K3_ROAD * 1.35 * a.s + ww / 2), top = a.y - ph - wh;
+        const cx = a.x + bbSide * (K3_ROAD * 1.35 * a.s + ww / 2), top = a.y - ph - wh;
         ctx.fillStyle = 'rgba(25,35,15,.3)'; ctx.beginPath(); ctx.ellipse(cx + ww * .1, a.y, ww * .55, ww * .05, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#4b5058';
         ctx.fillRect(cx - ww * .3 - 40 * a.s, a.y - ph - 4, 80 * a.s, ph + 4); ctx.fillRect(cx + ww * .3 - 40 * a.s, a.y - ph - 4, 80 * a.s, ph + 4);
