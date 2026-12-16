@@ -1854,6 +1854,48 @@ const K3 = { tied: false, bd: null, bdKey: '', bdOk: false, noise: null, z: 0, a
 const K3_SEG = 200, K3_PCT = 1000, K3_DRAW = 150, K3_CAMH = 1000, K3_CAMD = .84, K3_ROAD = 1100, K3_KART = 860, K3_MAXGAP = 24;
 const k3Raf = window.requestAnimationFrame ? f => window.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function k3Curve(i) { const t = i * K3_SEG / K3_PCT; return 2 * Math.sin(t / 6.5) * Math.sin(t / 15 + .8); }
+// A roadside billboard of the program's doctors, in the last stretch before the
+// finish so the drive-in passes it. Photos from Stanford Medicine's MCTLP
+// leadership page. Painted once onto its own canvas, then just scaled each frame.
+const BILLBOARD = { at: 84, side: -1, w: 2900, h: 1380, post: 820,
+  docs: [{ src: 'dr-kim.jpg', name: 'Dr. Youn Kim' }, { src: 'dr-khodadoust.jpg', name: 'Dr. Michael Khodadoust' }] };
+function k3Billboard() {
+  const B = BILLBOARD;
+  if (B.cv) return B.cv;
+  if (!B.imgs) {
+    B.imgs = B.docs.map(d => { const im = new Image(); im.onload = () => { im.ok = true; if (_rv.cur === 'kart') k3Draw(); }; im.src = d.src; return im; });
+    return null;
+  }
+  if (!B.imgs.every(im => im.ok)) return null;
+  const W = 580, H = 276, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); if (!g) return null;
+  // steel frame and a cream panel, lit from the low sun on the right
+  let gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#3a3f47'); gr.addColorStop(1, '#1d2026');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#efe6d6'); gr.addColorStop(1, '#fbf5ea');
+  g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+  g.fillStyle = '#8c1515'; g.fillRect(8, 8, W - 16, 46);                       // Stanford cardinal band
+  g.fillStyle = '#fff'; g.font = '800 21px Inter,system-ui,sans-serif'; g.textAlign = 'center';
+  g.fillText('STANFORD CUTANEOUS LYMPHOMA PROGRAM', W / 2, 39);
+  const ph = 156, gap = 34, x0 = (W - ph * 2 - gap) / 2, y0 = 68;
+  B.imgs.forEach((im, k) => {
+    const x = x0 + k * (ph + gap);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 4, y0 + 5, ph, ph);
+    g.drawImage(im, x, y0, ph, ph);
+    g.strokeStyle = '#8c1515'; g.lineWidth = 4; g.strokeRect(x, y0, ph, ph);
+    g.fillStyle = '#1f2937'; g.font = '700 17px Inter,system-ui,sans-serif';
+    g.fillText(B.docs[k].name, x + ph / 2, y0 + ph + 26);
+  });
+  g.textAlign = 'start';
+  // warm light from the right, a little grime at the bottom, a sheen across the top
+  gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(40,30,20,.16)'); gr.addColorStop(1, 'rgba(255,190,110,.14)');
+  g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+  gr = g.createLinearGradient(0, H * .7, 0, H); gr.addColorStop(0, 'rgba(60,45,30,0)'); gr.addColorStop(1, 'rgba(60,45,30,.18)');
+  g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+  gr = g.createLinearGradient(0, 0, 0, H * .35); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+  B.cv = c; return c;
+}
 function k3Imgs() {
   if (K3.imgs) return K3.imgs;
   K3.imgs = LANDMARKS.map(l => {
@@ -2045,7 +2087,9 @@ function k3Draw() {
       });
     };
     // keep the line of sight to a landmark clear: no oaks on its side for a stretch before it
-    const nearLm = (i, side) => lmSeg.some((li, k) => k > 0 && (k % 2 ? 1 : -1) === side && li - i > -6 && li - i < 40);
+    const bbSeg = Math.round(BILLBOARD.at * K3_PCT / K3_SEG), bbCv = k3Billboard();
+    const nearLm = (i, side) => lmSeg.some((li, k) => k > 0 && (k % 2 ? 1 : -1) === side && li - i > -6 && li - i < 40)
+      || (side === BILLBOARD.side && bbSeg - i > -6 && bbSeg - i < 40);
     for (let n = segs.length - 1; n >= 0; n--) {
       const sg = segs[n]; if (sg.z1 <= 120) continue;
       const a = P(sg.x1, sg.z1), pct = sg.i * K3_SEG / K3_PCT;
@@ -2063,6 +2107,17 @@ function k3Draw() {
         ctx.fillStyle = 'rgba(25,35,15,.3)'; ctx.beginPath(); ctx.ellipse(cx + ww * .12, a.y, ww * .62, ww * .07, 0, 0, 7); ctx.fill();
         ctx.drawImage(imgs[k], cx - ww / 2, a.y - wh, ww, wh);
       });
+      if (sg.i === bbSeg && bbCv) {
+        const B = BILLBOARD, ww = B.w * a.s, wh = ww * bbCv.height / bbCv.width, ph = B.post * a.s;
+        const cx = a.x + B.side * (K3_ROAD * 1.35 * a.s + ww / 2), top = a.y - ph - wh;
+        ctx.fillStyle = 'rgba(25,35,15,.3)'; ctx.beginPath(); ctx.ellipse(cx + ww * .1, a.y, ww * .55, ww * .05, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#4b5058';
+        ctx.fillRect(cx - ww * .3 - 40 * a.s, a.y - ph - 4, 80 * a.s, ph + 4); ctx.fillRect(cx + ww * .3 - 40 * a.s, a.y - ph - 4, 80 * a.s, ph + 4);
+        ctx.fillStyle = '#9aa0a8';
+        ctx.fillRect(cx - ww * .3 + 10 * a.s, a.y - ph - 4, 24 * a.s, ph + 4); ctx.fillRect(cx + ww * .3 + 10 * a.s, a.y - ph - 4, 24 * a.s, ph + 4);
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(cx - ww / 2 + 30 * a.s, top + 40 * a.s, ww, wh);
+        ctx.drawImage(bbCv, cx - ww / 2, top, ww, wh);
+      }
       if (sg.i === iMark && iMark !== iFin && K3.mark) {
         const fx = a.x + K3_ROAD * 1.2 * a.s, fh = 1300 * a.s;
         ctx.fillStyle = '#e5e7eb'; ctx.fillRect(fx, a.y - fh, Math.max(1, 40 * a.s), fh);
