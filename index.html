@@ -1859,7 +1859,7 @@ function k3Curve(i) { const t = i * K3_SEG / K3_PCT; return 2 * Math.sin(t / 6.5
 // in view while the karts pass it as the race moves on. Photos from Stanford
 // Medicine's cutaneous lymphoma leadership page. Painted once onto its own canvas,
 // then just scaled each frame.
-const BILLBOARD = { back: -2, w: 2900, h: 1380, post: 820,
+const BILLBOARD = { back: -2, w: 2700, h: 1285, post: 1000, gap: 2.3,
   docs: [{ src: 'dr-kim.jpg', name: 'Dr. Youn Kim' }, { src: 'dr-khodadoust.jpg', name: 'Dr. Michael Khodadoust' }] };
 function k3Billboard() {
   const B = BILLBOARD;
@@ -2115,7 +2115,7 @@ function k3Draw() {
       });
       if (sg.i === bbSeg && bbCv) {
         const B = BILLBOARD, ww = B.w * a.s, wh = ww * bbCv.height / bbCv.width, ph = B.post * a.s;
-        const cx = a.x + bbSide * (K3_ROAD * 1.35 * a.s + ww / 2), top = a.y - ph - wh;
+        const cx = a.x + bbSide * (K3_ROAD * BILLBOARD.gap * a.s + ww / 2), top = a.y - ph - wh;
         ctx.fillStyle = 'rgba(25,35,15,.3)'; ctx.beginPath(); ctx.ellipse(cx + ww * .1, a.y, ww * .55, ww * .05, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#4b5058';
         ctx.fillRect(cx - ww * .3 - 40 * a.s, a.y - ph - 4, 80 * a.s, ph + 4); ctx.fillRect(cx + ww * .3 - 40 * a.s, a.y - ph - 4, 80 * a.s, ph + 4);
