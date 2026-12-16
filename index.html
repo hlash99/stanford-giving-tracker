@@ -1854,10 +1854,10 @@ const K3 = { tied: false, bd: null, bdKey: '', bdOk: false, noise: null, z: 0, a
 const K3_SEG = 200, K3_PCT = 1000, K3_DRAW = 150, K3_CAMH = 1000, K3_CAMD = .84, K3_ROAD = 1100, K3_KART = 860, K3_MAXGAP = 24;
 const k3Raf = window.requestAnimationFrame ? f => window.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function k3Curve(i) { const t = i * K3_SEG / K3_PCT; return 2 * Math.sin(t / 6.5) * Math.sin(t / 15 + .8); }
-// A roadside billboard of the program's doctors, in the last stretch before the
-// finish so the drive-in passes it. Photos from Stanford Medicine's MCTLP
+// A roadside billboard of the program's doctors, just before the finish, where
+// the drive-in slows down and passes it. Photos from Stanford Medicine's MCTLP
 // leadership page. Painted once onto its own canvas, then just scaled each frame.
-const BILLBOARD = { at: 84, side: -1, w: 2900, h: 1380, post: 820,
+const BILLBOARD = { at: 96, side: -1, w: 2900, h: 1380, post: 820,
   docs: [{ src: 'dr-kim.jpg', name: 'Dr. Youn Kim' }, { src: 'dr-khodadoust.jpg', name: 'Dr. Michael Khodadoust' }] };
 function k3Billboard() {
   const B = BILLBOARD;
