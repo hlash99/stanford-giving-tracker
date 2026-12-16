@@ -350,7 +350,7 @@ header .sub{opacity:.85}
 .race-head h2{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--mute)}
 .race-clock{flex:1;font-size:.86rem;font-weight:600;color:#e8eaf0;min-width:0}
 .race-clock b{color:#fde68a}
-.race-btn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:999px;
+.race-btn{touch-action:manipulation;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:999px;
   padding:8px 16px;font:700 .8rem/1 'Inter',system-ui,sans-serif;letter-spacing:.3px;cursor:pointer;transition:all .2s}
 .race-btn:hover{background:rgba(251,191,36,.24);color:#fff}
 .race-btn[hidden]{display:none}
@@ -647,7 +647,7 @@ footer{border-top-color:var(--hair)}
 .race-stage>.rv[hidden]{display:none}
 .rv-switch{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--hair)}
 .rv-switch[hidden]{display:none}
-.rv-switch button{position:relative;overflow:hidden;border:0;background:none;color:var(--mute);cursor:pointer;
+.rv-switch button{position:relative;overflow:hidden;border:0;background:none;color:var(--mute);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   font:700 .68rem/1 'Inter',system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:7px 11px;border-radius:999px}
 .rv-switch button.on{color:#0b0d14;background:linear-gradient(90deg,#fde68a,#fbbf24)}
 .rv-switch button.cur{color:var(--ink,#e5e7eb);box-shadow:inset 0 0 0 1px rgba(251,191,36,.55)}
@@ -688,7 +688,11 @@ footer{border-top-color:var(--hair)}
 .k-hud b{color:#fde68a}
 .k-hud .k-camp{color:var(--mute)}
 @media(max-width:600px){
-  .race-head .rv-switch{order:2}
+  /* On a phone the view switch gets a row of its own with roomy buttons, so it
+     never moves when the Replay button turns into Stop and back. */
+  .race-head .rv-switch{order:2;flex-basis:100%;display:flex}
+  .race-head .rv-switch[hidden]{display:none}
+  .race-head .rv-switch button{flex:1;padding:10px 0;font-size:.74rem}
   .k3d{height:184px}
 }
 @media (prefers-reduced-motion: reduce){
@@ -2305,7 +2309,9 @@ function scheduleRv(delay = RV_MS) {
 document.getElementById('rv-switch').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   _rv.picked = true; _rv.mode = b.dataset.v;
-  if (_rv.mode === 'auto') syncRvSwitch(); else setRaceView(_rv.mode);   // Auto picks up from the view on screen
+  // Auto brings the karts up straight away when the bars are showing, then alternates.
+  if (_rv.mode === 'auto') setRaceView(_rv.cur === 'bars' && _rv.ok ? 'kart' : _rv.cur);
+  else setRaceView(_rv.mode);
   scheduleRv();
 });
 
