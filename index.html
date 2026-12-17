@@ -1768,7 +1768,7 @@ function kartRear(color, n, uid) {
     <defs>
       <clipPath id="tc-${uid}"><rect x="4" y="38" width="20" height="30" rx="5"/><rect x="72" y="38" width="20" height="30" rx="5"/></clipPath>
       <linearGradient id="bd-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${color}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
-      <linearGradient id="ty-${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0d10"/><stop offset=".45" stop-color="#2b2f36"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
+      <linearGradient id="ty-${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0d10"/><stop offset=".35" stop-color="#202126"/><stop offset=".77" stop-color="#38393b"/><stop offset=".86" stop-color="#534c42"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
       <linearGradient id="ch-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#9ca3af"/><stop offset="1" stop-color="#374151"/></linearGradient>
       <linearGradient id="su-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset="1" stop-color="#111827"/></linearGradient>
       <radialGradient id="sh-${uid}"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
@@ -1777,13 +1777,16 @@ function kartRear(color, n, uid) {
     <ellipse cx="48" cy="67" rx="52" ry="7.5" fill="url(#sh-${uid})"/>
     <rect x="4" y="38" width="20" height="30" rx="5" fill="url(#ty-${uid})"/><rect x="72" y="38" width="20" height="30" rx="5" fill="url(#ty-${uid})"/>
     <g clip-path="url(#tc-${uid})" opacity=".55"><path class="tread" d="${tread}" stroke="#4b5563" stroke-width="1.6"/></g>
-    <path d="M7 41v24M75 41v24" stroke="rgba(255,255,255,.14)" stroke-width="1.4"/>
+    <path d="M16 40v25M88 40v25" stroke="rgba(255,255,255,.14)" stroke-width="1.4"/>
     <rect x="20" y="50" width="56" height="5" rx="1.5" fill="url(#ch-${uid})"/>
     <path d="M30 34Q30 19 48 18Q66 19 66 34Z" fill="url(#su-${uid})"/>
     <path d="M36 22Q48 17 60 22" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
     <path d="M38 20Q48 17.5 52 18.5" stroke="rgba(255,255,255,.35)" stroke-width="1" fill="none"/>
     <path d="M18 44Q18 33 28 32H68Q78 33 78 44V56Q78 60 74 60H22Q18 60 18 56Z" fill="url(#bd-${uid})" stroke="rgba(0,0,0,.55)" stroke-width="1"/>
     <path d="M24 36.5Q48 33.5 72 36.5" stroke="rgba(255,255,255,.75)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M19 42Q23 31 34 33H68Q76 34 77 42Q53 39 19 42" fill="#fff" opacity=".13"/>
+    <path d="M58 33H67Q77 33 77 44" stroke="#ffe2ae" stroke-width="1.1" opacity=".85" fill="none"/>
+    <path d="M22 51h11m-10 2h10m-9 2h9m30-4h11m-11 2h10m-10 2h9" stroke="#151622" stroke-opacity=".77" stroke-width="1.25"/>
     <path d="M22 58H74" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
     <rect x="19" y="43" width="10" height="6" rx="1.5" fill="url(#tl-${uid})"/><rect x="67" y="43" width="10" height="6" rx="1.5" fill="url(#tl-${uid})"/>
     <rect x="21.5" y="44.6" width="5" height="2.6" rx="1" fill="#ffd1d1"/><rect x="69.5" y="44.6" width="5" height="2.6" rx="1" fill="#ffd1d1"/>
@@ -1931,6 +1934,97 @@ function k3Size() {
 // (per size) onto a spare canvas: golden-hour sky, the sun, thin clouds, the
 // Santa Cruz Mountains in haze, dry golden foothills with the Dish, and
 // Hoover Tower on the skyline.
+function k3Seed(n){
+  return () => ((n = Math.imul(n,1664525)+1013904223 >>> 0)/4294967296);
+}
+function k3Tree(palm,variant){
+  const cache=K3.grove||(K3.grove=[]), key=variant+(palm?2:0);
+  if(cache[key]) return cache[key];
+  const c=document.createElement('canvas'),r=k3Seed(455+key*987);
+  c.width=palm?320:480; c.height=480;
+  const g=c.getContext('2d');
+  if(!g) return null;
+  g.translate(c.width/2,0);
+  function stroke(x,y,X,Y,w,color){
+    g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();
+  }
+  const bark=g.createLinearGradient(palm?-8:-21,0,palm?9:22,0);
+  ['#302c26','#584332','#826448','#b48d60','#eac998'].forEach((v,i)=>bark.addColorStop(i/4,v));
+  if(palm){
+    for(let y=95;y<480;y+=3){
+      const w=6+3*y/480+6*Math.exp((y-480)/14);
+      g.fillStyle=bark;g.fillRect(-w,y,2*w,4);
+      stroke(-w,y,w,y+2,1,`rgba(38,29,18,${.15+r()*.45})`);
+    }
+    for(let i=0;i<30;i++){
+      const side=i%2?-1:1,reach=side*(36+108*r()),rise=24+126*i/30,fall=rise*(.6+r()*.56)+88-i*4;
+      const shade=i<9?'#394329':i<20?'#50612c':'#7d873d';
+      let x=0,y=100;
+      for(let j=1;j<=39;j++){
+        const t=j/39,X=reach*t,Y=100-rise*t+fall*t*t;
+        stroke(x,y,X,Y,3-2.3*t,shade);
+        const l=(8+27*Math.sin(t*3.14))*(.6+r()*.6);
+        stroke(X,Y,X+side*l*.36,Y+l,1.7,j%3?shade:'#293c23');
+        stroke(X,Y,X+side*l*.65,Y-l*.23,1.5,r()<.32?'#b6ae57':shade);
+        x=X;y=Y;
+      }
+    }
+  }else{
+    g.lineCap='round';
+    stroke(0,479,-5,293,41,bark);
+    let clusters=[];
+    for(let i=0;i<18;i++){
+      const x=(r()-.5)*328,y=88+r()*140+Math.abs(x)*.37;
+      stroke(-4,310+r()*79,x*.7,y+59,9+r()*10,'#483929');
+      stroke(x*.7,y+59,x,y,7,'#524331');
+      clusters.push([x,y]);
+    }
+    clusters.push([0,85],[38,139],[-62,176],[0,245]);
+    clusters.sort((a,b)=>b[1]-a[1]);
+    for(const [x,y] of clusters){
+      for(let j=0;j<105;j++){
+        const a=r()*6.283,rad=Math.sqrt(r()),dx=Math.cos(a)*rad,dy=Math.sin(a)*rad;
+        const light=dx*.25-dy*.44+r()*.45-y/650+.49;
+        g.fillStyle=['#213526','#30462b','#44572a','#637037','#89904c','#b3ad60'][Math.min(5,Math.max(0,Math.floor(light*4)))];
+        const X=x+dx*57,Y=y+dy*51;
+        g.beginPath();g.arc(X,Y,4+12*r(),0,7);g.fill();
+        g.fillStyle=light>.65?'#ffdf795e':'#18291966';
+        for(let k=0;k<5;k++)g.fillRect(X+r()*26-12,Y+r()*20-10,2+r()*4,2+r()*3);
+      }
+    }
+  }
+  return cache[key]=c;
+}
+function k3QuadSkyline(g,w,h){
+  const r=k3Seed(1891);
+  for(let i=0;i<w/3;i++){
+    const x=r()*w,y=h*(.93+r()*.09);
+    g.fillStyle=['#575e3e','#717145','#8a864f','#454f3c'][i%4];
+    g.beginPath();g.ellipse(x,y,3+r()*8,4+r()*h*.086,0,0,7);g.fill();
+  }
+  const u=Math.min(h*.28,w*.066);
+  g.save(); g.translate(0,h);g.scale(u,u);
+  for(const x of [w*.04/u,w*.71/u]){
+    g.save();g.translate(x,0);
+    const stone=g.createLinearGradient(0,-.7,0,0);
+    stone.addColorStop(0,'#865431');stone.addColorStop(.28,'#efc68b');stone.addColorStop(1,'#bc8957');
+    g.fillStyle=stone;g.fillRect(0,-.7,4.2,.72);
+    g.fillStyle='#a1472b';g.beginPath();g.moveTo(-.08,-.7);g.lineTo(.13,-.96);g.lineTo(4.07,-.96);g.lineTo(4.28,-.7);g.fill();
+    for(let k=0;k<82;k++){
+      g.strokeStyle=k%2?'#da7947':'#843722';g.lineWidth=.017;
+      g.beginPath();g.moveTo(.13+k*.048,-.96);g.lineTo(-.07+k*.053,-.7);g.stroke();
+    }
+    g.fillStyle='#713b24';g.fillRect(-.07,-.72,4.34,.055);
+    for(let k=0;k<10;k++){
+      const xx=.21+.42*k;
+      g.fillStyle='#69482f';g.beginPath();g.arc(xx,-.35,.165,Math.PI,2*Math.PI);g.lineTo(xx+.165,0);g.lineTo(xx-.165,0);g.fill();
+      g.fillStyle='#342e2b';g.fillRect(xx-.118,-.31,.234,.32);
+      g.fillStyle='#ffe3a5';g.fillRect(xx-.21,-.37,.058,.37);
+    }
+    g.restore();
+  }
+  g.restore();
+}
 function k3Backdrop(W, HZ) {
   const key = W + 'x' + HZ + 'x' + K3.dpr;
   if (K3.bdKey === key) return;
@@ -1983,6 +2077,10 @@ function k3Backdrop(W, HZ) {
   gr = g.createLinearGradient(0, HZ * .7, 0, BH);
   gr.addColorStop(0, 'rgba(246,206,162,0)'); gr.addColorStop(1, 'rgba(246,206,162,.6)');
   g.fillStyle = gr; g.fillRect(0, HZ * .7, BW, BH);
+  k3QuadSkyline(g,BW,HZ);
+  gr = g.createLinearGradient(0,HZ*.62,0,HZ);
+  gr.addColorStop(0,'rgba(255,225,185,0)');gr.addColorStop(1,'rgba(255,225,185,.23)');
+  g.fillStyle=gr;g.fillRect(0,0,BW,BH);
   K3.bdOk = true;
 }
 function k3Target() { return K3.pair ? Math.min(100, K3.pair[1].gifts / K3.scale * 100) : 0; }
@@ -2003,12 +2101,12 @@ function k3Draw() {
   const P = (wx, z) => { const s = K3_CAMD / Math.max(z, 30) * F; return { x: W / 2 + wx * s, y: HZ + K3_CAMH * s, s }; };
   const iFin  = Math.round(100 * K3_PCT / K3_SEG);
   const iMark = K3.mark ? Math.round(Math.min(100, K3.mark.gifts / K3.scale * 100) * K3_PCT / K3_SEG) : null;
-  const lmSeg = LANDMARKS.map(l => Math.round(l.at * K3_PCT / K3_SEG));
+  const lmSeg = K3.lmSeg || (K3.lmSeg = LANDMARKS.map(l => Math.round(l.at * K3_PCT / K3_SEG)));
 
   if (ctx) {
     // Golden-hour light: cached sky and hills, then the road with haze that
     // thickens with distance, a fine grain over the ground, shaded trees.
-    const sway = k3Curve(base) * 14;
+    const sway = 14*(k3Curve(base)+(k3Curve(base+1)-k3Curve(base))*(camZ/K3_SEG-base));
     k3Backdrop(W, HZ);
     if (K3.bdOk) ctx.drawImage(K3.bd, -40 + sway, 0, W + 80, Math.ceil(HZ + 2));
     ctx.fillStyle = '#5b7f3e'; ctx.fillRect(0, HZ, W, H - HZ);
@@ -2026,12 +2124,18 @@ function k3Draw() {
       if (a.y - b.y < .05 && n > 20) continue;
       const f = fogAt(sg.z1);
       const band = ((Math.floor((sg.i + K3.phase) / 3) % 2) + 2) % 2;
-      ctx.fillStyle = col(band ? [96, 132, 64] : [86, 122, 58], f); ctx.fillRect(0, b.y, W, a.y - b.y + .6);
+      ctx.fillStyle = col(band ? [134, 141, 74] : [127, 135, 70], f); ctx.fillRect(0, b.y, W, a.y - b.y + .6);
       const wa = K3_ROAD * a.s, wb = K3_ROAD * b.s;
-      quad(a, wa * 1.09, b, wb * 1.09, col(band ? [232, 232, 226] : [186, 36, 44], f));
+      quad(a, wa * 1.09, b, wb * 1.09, col(band ? [224, 211, 183] : [155, 52, 43], f));
       quad(a, wa, b, wb, col([226, 226, 220], f));
-      quad(a, wa * .972, b, wb * .972, col(band ? [88, 90, 96] : [82, 84, 90], f));
-      if (band) quad(a, wa * .022, b, wb * .022, col([226, 188, 84], f));
+      quad(a, wa * .972, b, wb * .972, col(band ? [87, 85, 83] : [85, 83, 82], f));
+      if(n<29){
+        // Light wear on the two racing lines, projected with the pavement.
+        for(const side of [-.42,.42]){
+          quad({x:a.x+side*wa,y:a.y},wa*.115,{x:b.x+side*wb,y:b.y},wb*.115,'rgba(28,24,24,.077)');
+        }
+      }
+      if (band) quad(a, wa * .015, b, wb * .015, col([238, 197, 109], f));
       if (sg.i === 0) quad(a, wa, b, wb, 'rgba(255,255,255,.8)');
       if (sg.i === iMark && iMark !== iFin) quad(a, wa, b, wb, 'rgba(253,224,120,.85)');
       if (sg.i === iFin) {
@@ -2046,6 +2150,15 @@ function k3Draw() {
         }
       }
     }
+    if(K3.lightKey!==K3.bdKey){
+      const light=ctx.createLinearGradient(0,H,W,HZ);
+      light.addColorStop(0,'rgba(16,30,57,.34)');
+      light.addColorStop(.45,'rgba(35,42,60,.12)');
+      light.addColorStop(.73,'rgba(255,197,125,.19)');
+      light.addColorStop(1,'rgba(255,216,139,.06)');
+      K3.light=light;K3.lightKey=K3.bdKey;
+    }
+    ctx.fillStyle=K3.light;ctx.fillRect(0,HZ,W,H-HZ);
     if (!K3.noise) {                                   // a tile of fine grain, made once
       const nc = document.createElement('canvas'); nc.width = nc.height = 96;
       const g = nc.getContext && nc.getContext('2d');
@@ -2061,36 +2174,15 @@ function k3Draw() {
     if (K3.noise) { ctx.fillStyle = K3.noise; ctx.fillRect(0, HZ, W, H - HZ); }
 
     const imgs = k3Imgs();
-    const palm = (cx, gy, s) => {
-      const h = 1700 * s; if (h < 2.5) return;
-      ctx.fillStyle = 'rgba(25,35,15,.3)'; ctx.beginPath(); ctx.ellipse(cx + 260 * s, gy, 520 * s, 80 * s, 0, 0, 7); ctx.fill();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = '#6e5a44'; ctx.lineWidth = Math.max(1, 80 * s);
-      ctx.beginPath(); ctx.moveTo(cx, gy); ctx.quadraticCurveTo(cx + 60 * s, gy - h * .6, cx + 120 * s, gy - h); ctx.stroke();
-      if (h > 12) {
-        ctx.strokeStyle = '#a08866'; ctx.lineWidth = Math.max(.6, 26 * s);
-        ctx.beginPath(); ctx.moveTo(cx + 25 * s, gy); ctx.quadraticCurveTo(cx + 85 * s, gy - h * .6, cx + 140 * s, gy - h); ctx.stroke();
-      }
-      const tx = cx + 120 * s, ty = gy - h;
-      [[-2.7, '#2e5a2a'], [-2.05, '#3c7033'], [-1.45, '#4f8a3e'], [-.75, '#3f7536'], [-.2, '#2f5c2b'], [.45, '#27502a'], [2.9, '#305e2c']].forEach(([ang, c]) => {
-        ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, 60 * s);
-        ctx.beginPath(); ctx.moveTo(tx, ty);
-        ctx.quadraticCurveTo(tx + Math.cos(ang) * 400 * s, ty + Math.sin(ang) * 400 * s - 140 * s, tx + Math.cos(ang) * 650 * s, ty + Math.sin(ang) * 380 * s + 280 * s);
-        ctx.stroke();
-      });
-    };
-    const oak = (cx, gy, s) => {
-      if (520 * s < .8) return;
-      if (500 * s < 4) {                                  // far away: one soft blob
-        ctx.fillStyle = '#3f6131'; ctx.beginPath(); ctx.arc(cx, gy - 800 * s, 560 * s, 0, 7); ctx.fill(); return;
-      }
-      ctx.fillStyle = 'rgba(25,35,15,.32)'; ctx.beginPath(); ctx.ellipse(cx + 250 * s, gy, 760 * s, 120 * s, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#4a3a2a'; ctx.fillRect(cx - 70 * s, gy - 560 * s, 140 * s, 560 * s);
-      ctx.fillStyle = '#6d5840'; ctx.fillRect(cx + 5 * s, gy - 560 * s, 55 * s, 560 * s);
-      [[-330, -640, 390, '#2c4a24'], [340, -660, 410, '#2f4f26'], [0, -880, 520, '#3a5e2d'], [-200, -1060, 350, '#4b7337'],
-       [220, -990, 340, '#46703a'], [80, -1200, 250, '#628f47'], [-60, -760, 300, '#33552a']].forEach(([x, y, r, c]) => {
-        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx + x * s, gy + y * s, r * s, 0, 7); ctx.fill();
-      });
+    const tree = (cx,gy,s,palm,i) => {
+      const variant = (Math.abs(i*17)%7)<3 ? 1 : 0;
+      const height = (palm?1840:1460)*s*(variant ? .91 : 1), width = height*(palm?2/3:1);
+      if(height<3 || cx+width*.5<0 || cx-width*.5>W) return;
+      const sprite=k3Tree(palm,variant);
+      if(!sprite) return;
+      ctx.fillStyle='rgba(24,28,32,.25)';
+      ctx.beginPath();ctx.ellipse(cx-height*.32,gy+height*.023,height*.48,height*.058,-.078,0,7);ctx.fill();
+      ctx.drawImage(sprite,cx-width*.5,gy-height,width,height);
     };
     // keep the line of sight to a landmark clear: no oaks on its side for a stretch before it
     const bbAt = Math.max(3, k3Target() - BILLBOARD.back), bbCv = k3Billboard();
@@ -2105,12 +2197,12 @@ function k3Draw() {
       const a = P(sg.x1, sg.z1), pct = sg.i * K3_SEG / K3_PCT;
       ctx.globalAlpha = 1 - fogAt(sg.z1) * .75;
       if (pct >= -2 && pct < 14) {
-        if (sg.i % 3 === 0) { palm(a.x - K3_ROAD * 1.45 * a.s, a.y, a.s); palm(a.x + K3_ROAD * 1.45 * a.s, a.y, a.s); }
+        if (sg.i % 3 === 0) { tree(a.x - K3_ROAD * 1.45 * a.s, a.y, a.s,true,sg.i); tree(a.x + K3_ROAD * 1.45 * a.s, a.y, a.s,true,sg.i); }
       } else if (pct >= 14 && sg.i % 4 === 0) {
         const side = (sg.i / 4) % 2 ? 1 : -1;
-        if (!nearLm(sg.i, side)) oak(a.x + side * K3_ROAD * (1.7 + ((sg.i * 7) % 5) * .18) * a.s, a.y, a.s);
+        if (!nearLm(sg.i, side)) tree(a.x + side * K3_ROAD * (1.7 + ((sg.i * 7) % 5) * .18) * a.s, a.y, a.s,false,sg.i);
       }
-      LANDMARKS.forEach((l, k) => {
+      if(lmSeg.includes(sg.i)) LANDMARKS.forEach((l, k) => {
         if (lmSeg[k] !== sg.i || !imgs[k].ok) return;
         const side = k % 2 ? 1 : -1, ww = l.w * 120 * a.s, wh = l.h * 120 * a.s;
         const cx = a.x + side * (K3_ROAD * 1.3 * a.s + ww / 2);
@@ -2179,8 +2271,9 @@ function k3Draw() {
     el.tag.style.transform = `translate3d(${p.x.toFixed(1)}px,${(p.y - 72 * sc * 1.26 - 4).toFixed(1)}px,0) ${tx}`;
     el.tag.style.zIndex = 400 - Math.round(rel * 5);
     const rank = laneRank(l.tag);
-    el.tag.innerHTML = `<span class="p">${rank ? (K3.tied && rank === 1 ? 'T-' : '') + ordinal(rank) : ''}</span>`
+    const markup = `<span class="p">${rank ? (K3.tied && rank === 1 ? 'T-' : '') + ordinal(rank) : ''}</span>`
       + `<span class="n">${esc(isJen ? 'Jen' : String(l.name || '').split(/\s+/)[0])}${raw > K3_MAXGAP ? ' ▲' : ''}</span><span class="g">${l.gifts}</span>`;
+    if(el.markup!==markup){el.tag.innerHTML=markup;el.markup=markup;}
   });
 }
 
