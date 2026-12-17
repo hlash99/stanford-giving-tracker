@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jen vs #1">
 <title>Jen vs #1 — Stanford Day of Giving</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="88">🎄</text></svg>'>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Team Jen in the Stanford Day of Giving: final results, race replay and countdown to the next one.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -476,6 +479,7 @@ header h1{text-shadow:none}
 .badge{background:rgba(7,13,23,.55);border:1px solid rgba(255,255,255,.14);box-shadow:0 0 22px rgba(0,0,0,.18)}
 header .refresh-note{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:6px 13px;border-radius:99px;
   font-size:.74rem;color:#d4e0ee;background:rgba(7,13,23,.55);border:1px solid rgba(74,222,128,.25);box-shadow:0 0 24px rgba(74,222,128,.08)}
+header .refresh-note[hidden]{display:none!important}
 header .refresh-note::before{content:'';flex:none;width:7px;height:7px;border-radius:99px;background:#4ade80;animation:dzPulse 2.2s infinite}
 @keyframes dzPulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.45)}70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
 .all-time{background:rgba(251,191,36,.1);box-shadow:0 0 22px rgba(251,191,36,.12)}
@@ -558,7 +562,7 @@ header .refresh-note::before{content:'';flex:none;width:7px;height:7px;border-ra
 /* charts: draw in left to right when scrolled into view; pulsing dot on the newest point */
 .js-reveal .chart-box canvas{clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.2,.8,.2,1) .2s}
 .js-reveal #mo-box canvas{clip-path:inset(100% 0 0 0)}
-.js-reveal .chart-box.in canvas{clip-path:inset(0 0 0 0)}
+.js-reveal .chart-box.in canvas,.js-reveal #mo-box.in canvas{clip-path:inset(0 0 0 0)}
 #mo-box canvas{filter:drop-shadow(0 0 6px rgba(96,165,250,.35))}
 .nowping{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:99px;pointer-events:none;display:none;z-index:3;
   background:var(--pc,#60a5fa);animation:dzPing 2s infinite;transition:opacity .4s 1.6s}
@@ -589,6 +593,8 @@ header .refresh-note::before{content:'';flex:none;width:7px;height:7px;border-ra
 .year-tab.active{text-shadow:0 0 14px rgba(251,191,36,.55);box-shadow:0 2px 12px -4px rgba(251,191,36,.7)}
 
 footer{border-top-color:var(--hair)}
+.crumb{display:inline-block;padding:4px 0;font-size:.75rem;color:rgba(255,255,255,.72);text-decoration:none}
+.crumb:hover{color:#fff}
 
 /* panels glide in as they scroll into view (only when JS is running) */
 .js-reveal .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -714,6 +720,7 @@ footer{border-top-color:var(--hair)}
 
 <header>
   <div class="title-block">
+    <a class="crumb" href="https://hlash99.github.io/">← hlash99 dashboard</a>
     <h1><span class="ico">🌲</span> <span class="grad">Jen Varela — Race to #1</span></h1>
     <div class="sub" id="h-sub">Stanford Day of Giving · May 13–14, 2026</div>
   </div>
@@ -808,7 +815,7 @@ footer{border-top-color:var(--hair)}
       <h2>The race</h2>
       <div class="race-clock" id="race-clock"></div>
       <div class="rv-switch" id="rv-switch" role="tablist" aria-label="Race view" hidden>
-        <button type="button" data-v="auto" role="tab" title="Switch between bars and kart">Auto</button><button type="button" data-v="bars" class="on" role="tab">Bars</button><button type="button" data-v="kart" role="tab">Kart</button>
+        <button type="button" data-v="auto" class="on" role="tab" title="Switch between bars and kart">Auto</button><button type="button" data-v="bars" role="tab">Bars</button><button type="button" data-v="kart" role="tab">Kart</button>
       </div>
       <button class="race-btn" id="race-replay" type="button" hidden>▶ Replay the race</button>
     </div>
@@ -1260,7 +1267,7 @@ function buildCharts(history, ghost, zoomFrom, zoomTo, rival) {
   if (hasSecond) {
     absDatasets.push({
       ...line,
-      label: '#2 (' + secName + ')',
+      label: secName,
       data: secVals,
       borderColor: '#34d399',
       fill: false, borderWidth: 2,
@@ -1716,8 +1723,8 @@ const JEN_HEAD_SRC = 'jen-head.png';
 const RV_MS = 8000;
 let _raceLb = [];
 // mode: 'auto' switches between the views; 'bars' or 'kart' holds that view.
-// Until he picks one, it's Auto while a race is live and Bars once it's over.
-const _rv = { cur: 'bars', mode: 'bars', picked: false, timer: 0, ok: false, headOk: null };
+// Auto is the default, live or finished, until he picks one.
+const _rv = { cur: 'bars', mode: 'auto', picked: false, timer: 0, ok: false, headOk: null };
 (() => { const im = new Image(); im.onload = () => { _rv.headOk = true; refreshJenHeads(); };
          im.onerror = () => { _rv.headOk = false; }; im.src = JEN_HEAD_SRC; })();
 
@@ -1854,9 +1861,6 @@ function landmarkNear(pct) {
 // (100% = the finish). Gentle bends make it feel like a drive; the curves are
 // decoration only. One frame is a few hundred filled shapes, so it is light
 // on a phone; it only animates while the kart view is showing.
-// ?kart in the address shows the kart view on a finished race too (a preview off-season).
-const KART_PREVIEW = new URLSearchParams(location.search).has('kart');
-let _raceLive = false;
 const K3 = { tied: false, bd: null, bdKey: '', bdOk: false, noise: null, z: 0, anim: null, idle: 0, phase: 0, pair: null, scale: 1, mark: null, W: 0, H: 0, dpr: 0, ctx: null, imgs: null, els: {} };
 const K3_SEG = 200, K3_PCT = 1000, K3_DRAW = 150, K3_CAMH = 1000, K3_CAMD = .84, K3_ROAD = 1100, K3_KART = 860, K3_MAXGAP = 24;
 const k3Raf = window.requestAnimationFrame ? f => window.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
@@ -2363,11 +2367,7 @@ function renderKart(lanes, scale, opts = {}) {
     + (camp ? ` <span class="k-camp">· ${esc(first)} rides for ${esc(camp)}</span>` : '')
     + `<br><span class="k-camp">📍 Jen is ${jen.gifts >= scale * .985 ? 'crossing the finish line' : 'passing ' + esc(lmJen.name)}</span>`;
 
-  if (!_rv.picked) {
-    const m = _raceLive ? 'auto' : 'bars';
-    if (firstTime || m !== _rv.mode) { _rv.mode = m; if (m === 'bars') setRaceView('bars'); scheduleRv(); }
-  }
-  if (firstTime) syncRvSwitch();
+  if (firstTime) { syncRvSwitch(); scheduleRv(); }
 }
 
 function syncRvSwitch() {
@@ -2711,6 +2711,8 @@ function updateUI(data) {
   setNum(document.getElementById('c-gap'), leadOver2 > 0 ? leadOver2 : latest.delta, leadOver2 > 0 ? '+' : '');
   document.getElementById('c-gap-hint').textContent =
     leadOver2 > 0       ? `🚀 In the LEAD by ${leadOver2}!` :
+    arch && arch.tied && latest.leader_gifts !== latest.target_gifts
+                       ? `🎉 Declared a tie · ${Math.abs(latest.leader_gifts - latest.target_gifts)} apart on the raw count` :
     latest.delta === 0 ? '🎉 Tied for #1!' :
     latest.delta < 0   ? '🚀 In the LEAD!' :
     `gifts behind ${latest.leader_name}`;
@@ -2747,7 +2749,6 @@ function updateUI(data) {
   const ghost     = prior ? ghostSeries(data.history, priorYear, viewYear, prior) : null;
   _raceView = { h, arch };
   _raceLb = lb || [];
-  _raceLive = isLiveYearView || KART_PREVIEW;
   renderRace(latest, arch, { mark });
   const replayBtn = document.getElementById('race-replay');
   replayBtn.hidden  = !(arch && h.length >= 10);
@@ -3203,6 +3204,8 @@ function rescheduleLoad() {
   }
   loadTimer = setTimeout(async () => { await load(); rescheduleLoad(); }, next);
   const note = document.getElementById('refresh-note');
+  // Once a race is final the page has nothing to refresh until the next one is near.
+  if (note) note.hidden = next >= 600000;
   if (note) note.textContent =
     next < 5000    ? `crunch mode · refreshes every ${(next/1000)|0}s`
     : next < 120000 ? `refreshes every ${(next/1000)|0}s`
