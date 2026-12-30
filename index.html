@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/duo.js"></script>
 <meta name="theme-color" content="#8c1515">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -704,6 +705,12 @@ footer{border-top-color:var(--hair)}
 @media (prefers-reduced-motion: reduce){
   .race-stage>.rv{transition:none}
 }
+/* ---- foldables and small phones ---- */
+.countdown-label,.cd-cell i,.nu-pct span,.lane-name small,.cu-tick span,.lb-gifts small,.card .lbl,.card .hint{font-size:.7rem}
+.cd-cell i{letter-spacing:.6px}.card .lbl,.lane-name small{letter-spacing:.5px}
+@media(max-width:760px){.results-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px){.results-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(pointer:coarse){.rv-switch button{min-height:36px}.race-btn{min-height:38px}}
 </style>
 </head>
 <body>
